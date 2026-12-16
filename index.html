@@ -1,1009 +1,47 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="manifest" href="manifest.json">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#08361F">
-    <title>YEF Beneficiary Archive</title>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <style>
-        * {
-            box-sizing: border-box
-        }
-        
-        body {
-            margin: 0;
-            font-family: Segoe UI, Arial, sans-serif;
-            background: #f4f6f5;
-            color: #1f2a24;
-            display: flex;
-            min-height: 100vh
-        }
-        
-        #side {
-            width: 210px;
-            background: #1d3a2c;
-            color: #fff;
-            padding: 16px 0;
-            flex-shrink: 0
-        }
-        
-        #side h1 {
-            font-size: 15px;
-            margin: 0 16px 14px;
-            line-height: 1.3
-        }
-        
-        #side button {
-            display: block;
-            width: 100%;
-            text-align: left;
-            background: none;
-            border: 0;
-            color: #cfe3d7;
-            padding: 10px 16px;
-            font-size: 14px;
-            cursor: pointer
-        }
-        
-        #side button.on,
-        #side button:hover {
-            background: #2c5a43;
-            color: #fff
-        }
-        
-        #side .who {
-            font-size: 11px;
-            color: #9fc0ae;
-            margin: 14px 16px 6px;
-            word-break: break-all
-        }
-        
-        #main {
-            flex: 1;
-            padding: 20px;
-            overflow: auto
-        }
-        
-        .bar {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-            margin-bottom: 12px;
-            align-items: center
-        }
-        
-        input,
-        select,
-        textarea {
-            padding: 8px;
-            border: 1px solid #b9c7bf;
-            border-radius: 5px;
-            font-size: 14px;
-            font-family: inherit
-        }
-        
-        .btn {
-            background: #2c7a4f;
-            color: #fff;
-            border: 0;
-            padding: 8px 14px;
-            border-radius: 5px;
-            cursor: pointer;
-            font-size: 14px
-        }
-        
-        .btn.g {
-            background: #6b7c73
-        }
-        
-        .btn.r {
-            background: #b54a3a
-        }
-        
-        table {
-            border-collapse: collapse;
-            width: 100%;
-            background: #fff;
-            font-size: 13px
-        }
-        
-        th,
-        td {
-            border: 1px solid #dde5e0;
-            padding: 7px 9px;
-            text-align: left;
-            vertical-align: top
-        }
-        
-        th {
-            background: #e6efe9;
-            position: sticky;
-            top: 0
-        }
-        
-        tr:hover td {
-            background: #f7fbf8
-        }
-        
-        .modal {
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, .45);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 10px
-        }
-        
-        .modal.show {
-            display: flex
-        }
-        
-        .box {
-            background: #fff;
-            border-radius: 8px;
-            padding: 18px;
-            width: 520px;
-            max-width: 100%;
-            max-height: 92vh;
-            overflow: auto
-        }
-        
-        .box label {
-            display: block;
-            font-size: 12px;
-            margin: 10px 0 3px;
-            color: #47574e
-        }
-        
-        .box input,
-        .box select,
-        .box textarea {
-            width: 100%
-        }
-        
-        .cards {
-            display: flex;
-            gap: 12px;
-            flex-wrap: wrap;
-            margin-bottom: 16px
-        }
-        
-        .card {
-            background: #fff;
-            border-radius: 8px;
-            padding: 14px 18px;
-            min-width: 150px;
-            border-left: 4px solid #2c7a4f
-        }
-        
-        .card b {
-            font-size: 24px;
-            display: block
-        }
-        
-        .small {
-            font-size: 12px;
-            color: #5c6b62
-        }
-        
-        .err {
-            color: #b54a3a;
-            font-size: 13px;
-            min-height: 18px
-        }
-        
-        @media(max-width:700px) {
-            body {
-                flex-direction: column
-            }
-            #side {
-                width: 100%;
-                display: flex;
-                flex-wrap: wrap;
-                padding: 6px
-            }
-            #side h1,
-            #side .who {
-                display: none
-            }
-            #side button {
-                width: auto
-            }
-        }
-        /* ===== LOGIN PAGE ===== */
-        
-        #login {
-            position: fixed;
-            inset: 0;
-            z-index: 10;
-            background: #f5EDED;
-            color: #2b1650;
-            display: none;
-            grid-template-columns: 1fr 1fr;
-            overflow: hidden
-        }
-        
-        #login .left {
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            padding: 28px clamp(24px, 6vw, 84px);
-            overflow: auto
-        }
-        
-        #login .logo {
-            height: 150px;
-            width: auto;
-            align-self: flex-start;
-            object-fit: contain
-        }
-        
-        #login .form {
-            width: 100%;
-            max-width: 380px;
-            margin: auto 0
-        }
-        
-        #login h2 {
-            font-size: 32px;
-            line-height: 1.15;
-            margin: 0 0 10px;
-            color: #2b1650;
-            font-weight: 700
-        }
-        
-        #login .sub {
-            font-size: 14px;
-            color: #3b2a66;
-            margin: 0 0 34px;
-            font-weight: 600
-        }
-        
-        #login .field {
-            display: block;
-            border: 1px solid #cdd9d5;
-            border-radius: 8px;
-            padding: 9px 14px 7px;
-            margin-bottom: 16px;
-            background: #fff
-        }
-        
-        #login .field:focus-within {
-            border: 2px solid #0b7d6e;
-            padding: 8px 13px 6px
-        }
-        
-        #login .field span {
-            display: block;
-            font-size: 11px;
-            color: #7d8a85
-        }
-        
-        #login .field input {
-            width: 100%;
-            border: 0;
-            outline: 0;
-            padding: 3px 0;
-            margin: 0;
-            background: none;
-            font-size: 14px;
-            color: #1f2a24;
-            border-radius: 0
-        }
-        
-        #login .row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin: 2px 0 26px;
-            font-size: 12px
-        }
-        
-        #login .remember {
-            display: flex;
-            align-items: center;
-            gap: 7px;
-            color: #2b1650;
-            font-weight: 600;
-            cursor: pointer
-        }
-        
-        #login .remember input {
-            margin: 0;
-            width: 13px;
-            height: 13px;
-            padding: 0
-        }
-        
-        #login .link {
-            background: none;
-            border: 0;
-            padding: 0;
-            color: #e0393f;
-            cursor: pointer;
-            font-size: 12px;
-            font-weight: 600
-        }
-        
-        #login .actions {
-            display: flex;
-            gap: 16px
-        }
-        
-        #login .actions button {
-            flex: 1;
-            padding: 13px 10px;
-            border-radius: 7px;
-            font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-            font-family: inherit
-        }
-        
-        #login .go {
-            background: #0b6b63;
-            color: #fff;
-            border: 2px solid #0b6b63;
-            box-shadow: 0 10px 22px rgba(11, 107, 99, .3)
-        }
-        
-        #login .alt {
-            background: #fff;
-            color: #0b6b63;
-            border: 2px solid #0b6b63
-        }
-        
-        #login .err {
-            margin: 0 0 10px
-        }
-        
-        #login .foot {
-            font-size: 11px;
-            color: #6f7b76;
-            margin: 24px 0 0;
-            max-width: 300px;
-            line-height: 1.5
-            
-        }
-        #login .partners{margin-top:20px}
-#login .partners p{font-size:11px;color:#6f7b76;margin:0 0 8px}
-#login .plogos{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
-#login .plogos img{height:30px;width:auto;max-width:90px;object-fit:contain;filter:grayscale(1);opacity:.8}
-        
-      #login .photo{position:relative;background:url('students.png') center bottom/cover no-repeat;filter:drop-shadow(0 18px 28px rgba(0,0,0,.35))}
-#login .photo{background-color:transparent}
-#login{grid-template-columns:1fr 1.15fr}
-        
-        #login .arrows {
-            position: absolute;
-            right: 28px;
-            bottom: 26px;
-            display: flex;
-            align-items: center;
-            gap: 14px
-        }
-        
-        #login .arrows i {
-            display: block;
-            width: 16px;
-            height: 2px;
-            background: #fff;
-            position: relative
-        }
-        
-        #login .arrows b {
-            display: grid;
-            place-items: center;
-            width: 28px;
-            height: 28px;
-            background: #fff;
-            border-radius: 4px
-        }
-        
-        #login .arrows b::after {
-            content: '';
-            width: 12px;
-            height: 2px;
-            background: #0b6b63;
-            display: block
-        }
-        
-        #login button:focus-visible,
-        #login input:focus-visible {
-            outline: 2px solid #ffc61a;
-            outline-offset: 2px
-        }
-        
-        @media(max-width:760px) {
-            #login {
-                grid-template-columns: 1fr
-            }
-            #login .photo {
-                display: none
-            }
-        }
-    </style>
-</head>
-
-<body>
-
-    <div id="login">
-        <div class="left">
-            <img class="logo" src="yef.png" alt="YEF">
-            <div class="form">
-                <h1>YEF Beneficiary Archive</h1>
-                <h2>Welcome Back!</h2>
-                <p class="sub">Please log in to your account.</p>
-                <label class="field"><span>Email address</span><input id="em" type="email" autocomplete="username"></label>
-                <label class="field"><span>Password</span><input id="pw" type="password" autocomplete="current-password" placeholder="••••••"></label>
-                <div class="row">
-                    <label class="remember"><input type="checkbox" checked disabled> Remember me</label>
-                    <button class="link" type="button" id="forgot">Forgot password?</button>
-                </div>
-                <div class="err" id="lerr" aria-live="polite"></div>
-                <div class="actions">
-                    <button class="go" type="button" onclick="signIn()">Log in</button>
-                    <button class="alt" type="button" id="create">Create account</button>
-                </div>
-            </div>
-            <p class="foot">For authorised YEF staff only. Accounts are created by the administrator in Supabase.</p>
-            <div class="partners"><p>Our partners</p><div class="plogos" id="plogos"></div></div>
-        </div>
-        <div class="photo"><span class="dot" aria-hidden="true"></span>
-            <div class="arrows" aria-hidden="true"><i></i><b></b></div>
-        </div>
-    </div>
-
-    <div id="side" style="display:none">
-        <h1>YEF Beneficiary Archive</h1>
-        <button data-t="home" class="on">Overview</button>
-        <button data-t="Beneficiaries">Beneficiaries</button>
-        <button data-t="Activities">Activities</button>
-        <button data-t="Participation">Participation</button>
-        <button data-t="FollowUp">Follow-up</button>
-        <button data-t="data">Export and import</button>
-        <div class="who" id="who"></div>
-        <button onclick="signOut()">Sign out</button>
-    </div>
-    <div id="main" style="display:none"></div>
-    <div class="modal" id="modal">
-        <div class="box" id="box"></div>
-    </div>
-
-    <script>
-        // ====== YOUR TWO VALUES ======
-        const SUPABASE_URL = 'https://dilllpbtsudboxzdejik.supabase.co';
-        const SUPABASE_KEY = 'sb_publishable_yuVvM7QbB5dWZtTiylzw2w_yF5qSTLW';
-        // =============================
-
-        const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-        const S = {
-            Beneficiaries: {
-                title: 'Beneficiaries',
-                tbl: 'beneficiaries',
-                fields: [{
-                    k: 'name',
-                    col: 'name',
-                    l: 'Full name',
-                    t: 'text',
-                    req: 1
-                }, {
-                    k: 'sex',
-                    col: 'sex',
-                    l: 'Sex',
-                    t: 'select',
-                    o: ['Female', 'Male']
-                }, {
-                    k: 'dob',
-                    col: 'dob',
-                    l: 'Date of birth',
-                    t: 'date'
-                }, {
-                    k: 'type',
-                    col: 'type',
-                    l: 'Beneficiary type',
-                    t: 'select',
-                    o: ['South Sudanese refugee', 'Host community member']
-                }, {
-                    k: 'refid',
-                    col: 'refugee_id',
-                    l: 'Refugee ID number',
-                    t: 'text'
-                }, {
-                    k: 'phone',
-                    col: 'phone',
-                    l: 'Phone',
-                    t: 'text'
-                }, {
-                    k: 'village',
-                    col: 'village',
-                    l: 'Village / zone',
-                    t: 'text'
-                }, {
-                    k: 'notes',
-                    col: 'notes',
-                    l: 'Notes',
-                    t: 'area'
-                }],
-                show: ['yefid', 'name', 'sex', 'type', 'phone', 'village']
-            },
-            Activities: {
-                title: 'Activities',
-                tbl: 'activities',
-                fields: [{
-                    k: 'title',
-                    col: 'title',
-                    l: 'Activity name',
-                    t: 'text',
-                    req: 1
-                }, {
-                    k: 'kind',
-                    col: 'kind',
-                    l: 'Kind',
-                    t: 'select',
-                    o: ['Training', 'Workshop', 'Distribution', 'Meeting', 'Other']
-                }, {
-                    k: 'date',
-                    col: 'date',
-                    l: 'Date',
-                    t: 'date'
-                }, {
-                    k: 'place',
-                    col: 'place',
-                    l: 'Location',
-                    t: 'text'
-                }, {
-                    k: 'notes',
-                    col: 'notes',
-                    l: 'Notes',
-                    t: 'area'
-                }],
-                show: ['title', 'kind', 'date', 'place']
-            },
-            Participation: {
-                title: 'Participation',
-                tbl: 'participation',
-                fields: [{
-                    k: 'ben',
-                    col: 'beneficiary_id',
-                    l: 'Beneficiary',
-                    t: 'link',
-                    to: 'Beneficiaries'
-                }, {
-                    k: 'act',
-                    col: 'activity_id',
-                    l: 'Activity',
-                    t: 'link',
-                    to: 'Activities'
-                }, {
-                    k: 'status',
-                    col: 'status',
-                    l: 'Status',
-                    t: 'select',
-                    o: ['Registered', 'Attended', 'Completed', 'Dropped out']
-                }, {
-                    k: 'notes',
-                    col: 'notes',
-                    l: 'Notes',
-                    t: 'area'
-                }],
-                show: ['ben', 'act', 'status', 'notes']
-            },
-            FollowUp: {
-                title: 'Follow-up',
-                tbl: 'follow_up',
-                fields: [{
-                    k: 'ben',
-                    col: 'beneficiary_id',
-                    l: 'Beneficiary',
-                    t: 'link',
-                    to: 'Beneficiaries'
-                }, {
-                    k: 'date',
-                    col: 'date',
-                    l: 'Date',
-                    t: 'date'
-                }, {
-                    k: 'by',
-                    col: 'recorded_by',
-                    l: 'Recorded by',
-                    t: 'text'
-                }, {
-                    k: 'progress',
-                    col: 'progress',
-                    l: 'Progress seen',
-                    t: 'area'
-                }, {
-                    k: 'next',
-                    col: 'next_step',
-                    l: 'Next step',
-                    t: 'area'
-                }],
-                show: ['ben', 'date', 'by', 'progress', 'next']
-            }
-        };
-
-        let db = {
-            Beneficiaries: [],
-            Activities: [],
-            Participation: [],
-            FollowUp: []
-        };
-        let tab = 'home',
-            q = '',
-            user = null;
-        const $ = s => document.querySelector(s);
-        const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({
-            '&': '&amp;',
-            '<': '&lt;',
-            '>': '&gt;',
-            '"': '&quot;'
-        }[c]));
-
-        function fromRow(t, r) {
-            const o = {
-                id: r.id
-            };
-            if (t === 'Beneficiaries') o.yefid = r.yef_id;
-            S[t].fields.forEach(f => o[f.k] = r[f.col] ?? '');
-            return o;
-        }
-
-        function toRow(t, o) {
-            const r = {};
-            S[t].fields.forEach(f => {
-                r[f.col] = (o[f.k] === '' || o[f.k] === undefined) ? null : o[f.k]
-            });
-            if (t === 'Beneficiaries') r.yef_id = o.yefid;
-            return r;
-        }
-
-        async function loadTable(t) {
-            let all = [],
-                from = 0;
-            while (true) {
-                const {
-                    data,
-                    error
-                } = await sb.from(S[t].tbl).select('*').order('created_at').range(from, from + 999);
-                if (error) {
-                    alert('Could not load ' + t + ': ' + error.message);
-                    break
-                }
-                all = all.concat(data);
-                if (data.length < 1000) break;
-                from += 1000;
-            }
-            db[t] = all.map(r => fromRow(t, r));
-        }
-        async function loadAll() {
-            $('#main').innerHTML = '<p>Loading...</p>';
-            await Promise.all(Object.keys(S).map(loadTable));
-            render();
-        }
-
-        async function signIn() {
-            $('#lerr').textContent = '';
-            const {
-                error
-            } = await sb.auth.signInWithPassword({
-                email: $('#em').value.trim(),
-                password: $('#pw').value
-            });
-            if (error) {
-                $('#lerr').textContent = error.message;
-                return
-            }
-            start();
-        }
-        async function signOut() {
-            await sb.auth.signOut();
-            location.reload()
-        }
-        async function start() {
-            const {
-                data
-            } = await sb.auth.getSession();
-            if (!data.session) {
-                $('#login').style.display = 'grid';
-                $('#side').style.display = 'none';
-                $('#main').style.display = 'none';
-                return;
-            }
-            user = data.session.user;
-            $('#login').style.display = 'none';
-            $('#side').style.display = 'block';
-            $('#main').style.display = 'block';
-            document.body.style.alignItems = 'stretch';
-            $('#who').textContent = user.email;
-            await loadAll();
-        }
-
-        const PARTNERS=['UNHCR.png','LWF.png','NRC.png','ashden.png','ASKnet.png','r0g.png','EU.png'];
-PARTNERS.forEach(n=>{const i=document.createElement('img');i.src='Partners/'+n;i.alt=n.replace(/\.\w+$/,'');document.getElementById('plogos').appendChild(i)});
-        $('#forgot').onclick = () => {
-            $('#lerr').textContent = 'Ask the YEF administrator to reset your password.'
-        };
-        $('#create').onclick = () => {
-            $('#lerr').textContent = 'Accounts are created by the YEF administrator.'
-        };
-        $('#login').addEventListener('keydown', e => {
-            if (e.key === 'Enter' && e.target.tagName === 'INPUT') signIn()
-        });
-
-        function nextYefId() {
-            let m = 0;
-            db.Beneficiaries.forEach(b => {
-                const n = parseInt((b.yefid || '').split('/')[1]);
-                if (n > m) m = n
-            });
-            return 'YEF/' + String(m + 1).padStart(4, '0');
-        }
-
-        function label(table, id) {
-            const r = db[table].find(x => x.id === id);
-            if (!r) return '';
-            return table === 'Beneficiaries' ? `${r.yefid} ${r.name}` : r.title;
-        }
-
-        function cell(table, f, r) {
-            if (f === 'yefid') return esc(r.yefid);
-            const d = S[table].fields.find(x => x.k === f);
-            if (d && d.t === 'link') return esc(label(d.to, r[f]));
-            return esc(r[f]);
-        }
-
-        function colName(table, f) {
-            if (f === 'yefid') return 'YEF ID';
-            return S[table].fields.find(x => x.k === f).l;
-        }
-
-        function nav(t) {
-            tab = t;
-            q = '';
-            sortKey = '';
-            sortDir = 1;
-            page = 0;
-            document.querySelectorAll('#side button[data-t]').forEach(b => b.classList.toggle('on', b.dataset.t === t));
-            render()
-        }
-        document.querySelectorAll('#side button[data-t]').forEach(b => b.onclick = () => nav(b.dataset.t));
-
-        // ===== FILTERS, SORTING AND PAGING =====
-        const PAGE = 200;
-        let sortKey = '', sortDir = 1, page = 0, ix = {};
-        const flt = {Beneficiaries: {}, Activities: {}, Participation: {}, FollowUp: {}};
-        const yr = d => String(d || '').slice(0, 4);
-        const actYear = id => {
-            const a = db.Activities.find(x => x.id === id);
-            return a ? yr(a.date) : ''
-        };
-
-        function buildIx() {
-            ix = {};
-            db.Participation.forEach(p => {
-                (ix[p.ben] = ix[p.ben] || []).push(p.act)
-            })
-        }
-
-        const FILTERS = {
-            Beneficiaries: [
-                {id: 'type', l: 'Category', get: r => r.type},
-                {id: 'sex', l: 'Sex', get: r => r.sex},
-                {id: 'village', l: 'Village / zone', get: r => r.village},
-                {id: 'year', l: 'Activity year', get: r => (ix[r.id] || []).map(actYear), desc: true},
-                {id: 'act', l: 'Activity', get: r => ix[r.id] || [], name: v => label('Activities', v)}
-            ],
-            Activities: [
-                {id: 'kind', l: 'Kind', get: r => r.kind},
-                {id: 'year', l: 'Year', get: r => yr(r.date), desc: true}
-            ],
-            Participation: [
-                {id: 'act', l: 'Activity', get: r => r.act, name: v => label('Activities', v)},
-                {id: 'status', l: 'Status', get: r => r.status}
-            ]
-        };
-        const vals = (f, r) => {
-            const v = f.get(r);
-            return (Array.isArray(v) ? v : [v]).filter(x => x !== '' && x != null)
-        };
-        const matchRow = (t, r, cur) => (FILTERS[t] || []).every(f => !cur[f.id] || vals(f, r).includes(cur[f.id]));
-        const raw = (t, r, k) => {
-            if (k === 'yefid') return r.yefid || '';
-            const d = S[t].fields.find(x => x.k === k);
-            return d && d.t === 'link' ? label(d.to, r[k]) : (r[k] || '');
-        };
-
-        function filterSelect(t, f, cur, fn) {
-            let o = [...new Set(db[t].flatMap(r => vals(f, r)))];
-            o = f.desc ? o.sort().reverse() : o.sort((a, b) => String(f.name ? f.name(a) : a).localeCompare(String(f.name ? f.name(b) : b)));
-            return `<label>${f.l}<select onchange="${fn}('${f.id}',this.value)"><option value="">All</option>${
-                o.map(v => `<option value="${esc(v)}" ${cur[f.id] === v ? 'selected' : ''}>${esc(f.name ? f.name(v) : v)}</option>`).join('')}</select></label>`;
-        }
-
-        function setFilter(id, v) {
-            flt[tab][id] = v;
-            page = 0;
-            render()
-        }
-
-        function clearFilters() {
-            flt[tab] = {};
-            q = '';
-            page = 0;
-            render()
-        }
-
-        function sortBy(k) {
-            if (sortKey === k) sortDir = -sortDir;
-            else {
-                sortKey = k;
-                sortDir = 1
-            }
-            page = 0;
-            render()
-        }
-
-        function goPage(n) {
-            page = n;
-            render()
-        }
-
-        function render() {
-            if (tab === 'home') return home();
-            if (tab === 'data') return dataTab();
-            const s = S[tab],
-                fl = FILTERS[tab] || [],
-                cur = flt[tab];
-            buildIx();
-
-            let rows = db[tab].filter(r => {
-                if (q) {
-                    const t = q.toLowerCase();
-                    const hit = JSON.stringify(Object.values(r)).toLowerCase().includes(t) ||
-                        s.fields.some(f => f.t === 'link' && label(f.to, r[f.k]).toLowerCase().includes(t));
-                    if (!hit) return false;
-                }
-                return matchRow(tab, r, cur);
-            });
-
-            if (sortKey && s.show.includes(sortKey)) {
-                rows = rows.slice().sort((a, b) => String(raw(tab, a, sortKey)).localeCompare(String(raw(tab, b, sortKey)), undefined, {
-                    numeric: true,
-                    sensitivity: 'base'
-                }) * sortDir);
-            }
-
-            const pages = Math.max(1, Math.ceil(rows.length / PAGE));
-            if (page >= pages) page = pages - 1;
-            const slice = rows.slice(page * PAGE, (page + 1) * PAGE);
-            const anyOn = q || fl.some(f => cur[f.id]);
-            const arrow = k => sortKey === k ? (sortDir === 1 ? ' ▲' : ' ▼') : '';
-
-            $('#main').innerHTML = `<div class="bar"><h2 style="margin:0 12px 0 0">${s.title}</h2>
-   <input id="q" placeholder="Search..." value="${esc(q)}" style="min-width:200px">
-   <button class="btn" onclick="openForm('${tab}')">+ Add</button>
-   <span class="small">${rows.length} of ${db[tab].length}</span></div>
-   ${fl.length ? `<div class="filters">${fl.map(f => filterSelect(tab, f, cur, 'setFilter')).join('')}${anyOn ? '<button class="btn g" onclick="clearFilters()">Clear filters</button>' : ''}</div>` : ''}
-   <div class="tablewrap"><table><tr>${s.show.map(f => `<th class="sortable" onclick="sortBy('${f}')">${colName(tab, f)}${arrow(f)}</th>`).join('')}<th></th></tr>
-   ${slice.map(r => `<tr>${s.show.map(f => `<td>${cell(tab, f, r)}</td>`).join('')}
-   <td style="white-space:nowrap"><button class="btn g" onclick="${tab === 'Beneficiaries' ? `profile('${r.id}')` : `openForm('${tab}','${r.id}')`}">${tab === 'Beneficiaries' ? 'Open' : 'Edit'}</button></td></tr>`).join('') || `<tr><td colspan="${s.show.length + 1}">No records match.</td></tr>`}</table></div>
-   ${pages > 1 ? `<div class="pager"><button class="btn g" ${page === 0 ? 'disabled' : ''} onclick="goPage(${page - 1})">Previous</button>
-   <span>Page ${page + 1} of ${pages}</span>
-   <button class="btn g" ${page >= pages - 1 ? 'disabled' : ''} onclick="goPage(${page + 1})">Next</button></div>` : ''}`;
-            const qi = $('#q');
-            qi.oninput = e => {
-                q = e.target.value;
-                page = 0;
-                const p = e.target.selectionStart;
-                render();
-                const n = $('#q');
-                n.focus();
-                n.setSelectionRange(p, p)
-            };
-        }
-
-function home(){
-  const b=db.Beneficiaries;
-  const ref=b.filter(x=>x.type==='South Sudanese refugee').length;
-  const host=b.filter(x=>x.type==='Host community member').length;
-  const f=b.filter(x=>x.sex==='Female').length;
-  $('#main').innerHTML=`<h2>Overview</h2><div class="cards">
-   <div class="card"><b>${b.length}</b>Beneficiaries</div>
-   <div class="card"><b>${ref}</b>Refugees</div>
-   <div class="card"><b>${host}</b>Host community</div>
-   <div class="card"><b>${f}</b>Female</div>
-   <div class="card"><b>${db.Activities.length}</b>Activities</div>
-   <div class="card"><b>${db.Participation.length}</b>Participation records</div>
-   <div class="card"><b>${db.FollowUp.length}</b>Follow-ups</div></div>
-   <p class="small">Data is stored in the shared YEF database. Keep money records outside this archive.</p>`;
-}
-
-function openForm(t,id){
-  const s=S[t],r=id?db[t].find(x=>x.id===id):{};
-  $('#box').innerHTML=`<h3>${id?'Edit':'Add'} ${s.title}</h3>
-   ${t==='Beneficiaries'?`<label>YEF ID</label><input id="f_yefid" value="${esc(r.yefid||nextYefId())}">`:''}
-   ${s.fields.map(f=>{
-     const v=r[f.k]||'';
-     let inp;
-     if(f.t==='select')inp=`<select id="f_${f.k}"><option value=""></option>${f.o.map(o=>`<option ${o===v?'selected':''}>${o}</option>`).join('')}</select>`;
-     else if(f.t==='area')inp=`<textarea id="f_${f.k}" rows="3">${esc(v)}</textarea>`;
-     else if(f.t==='link')inp=`<select id="f_${f.k}"><option value=""></option>${db[f.to].map(x=>`<option value="${x.id}" ${x.id===v?'selected':''}>${esc(label(f.to,x.id))}</option>`).join('')}</select>`;
-     else inp=`<input id="f_${f.k}" type="${f.t==='date'?'date':'text'}" value="${esc(v)}">`;
-     return `<label>${f.l}${f.req?' *':''}</label>${inp}`}).join('')}
-   <div class="bar" style="margin-top:16px"><button class="btn" id="savebtn" onclick="saveForm('${t}','${id||''}')">Save</button>
-   <button class="btn g" onclick="closeM()">Cancel</button>
-   ${id?`<button class="btn r" onclick="del('${t}','${id}')">Delete</button>`:''}</div>`;
-  $('#modal').classList.add('show');
-}
-function closeM(){$('#modal').classList.remove('show')}
-
-async function saveForm(t,id){
-  const s=S[t],o={};
-  for(const f of s.fields){o[f.k]=$('#f_'+f.k).value.trim();if(f.req&&!o[f.k])return alert(f.l+' is required')}
-  if(t==='Beneficiaries'){
-    o.yefid=$('#f_yefid').value.trim();
-    if(db.Beneficiaries.some(b=>b.yefid===o.yefid&&b.id!==id))return alert('That YEF ID is already used');
-  }
-  $('#savebtn').disabled=true;
-  const row=toRow(t,o);
-  const res=id?await sb.from(s.tbl).update(row).eq('id',id):await sb.from(s.tbl).insert(row);
-  if(res.error){alert('Not saved: '+res.error.message);$('#savebtn').disabled=false;return}
-  await loadTable(t);closeM();render();
-}
-async function del(t,id){
-  if(!confirm('Delete this record?'))return;
-  const {error}=await sb.from(S[t].tbl).delete().eq('id',id);
-  if(error)return alert('Not deleted: '+error.message);
-  await Promise.all(Object.keys(S).map(loadTable));
-  closeM();render();
-}
-
-function profile(id){
-  const b=db.Beneficiaries.find(x=>x.id===id);
-  const p=db.Participation.filter(x=>x.ben===id),f=db.FollowUp.filter(x=>x.ben===id);
-  $('#box').innerHTML=`<h3>${esc(b.yefid)} ${esc(b.name)}</h3>
-   <p class="small">${esc(b.type)} | ${esc(b.sex)} | Born ${esc(b.dob)} | ${esc(b.phone)} | ${esc(b.village)}<br>Refugee ID: ${esc(b.refid)}<br>${esc(b.notes)}</p>
-   <b>Activities</b><table>${p.map(x=>`<tr><td>${esc(label('Activities',x.act))}</td><td>${esc(x.status)}</td></tr>`).join('')||'<tr><td>None yet</td></tr>'}</table>
-   <b>Follow-up</b><table>${f.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.progress)}</td><td>${esc(x.next)}</td></tr>`).join('')||'<tr><td>None yet</td></tr>'}</table>
-   <div class="bar" style="margin-top:14px"><button class="btn" onclick="openForm('Beneficiaries','${id}')">Edit</button>
-   <button class="btn g" onclick="closeM()">Close</button></div>`;
-  $('#modal').classList.add('show');
-}
-
-// The Export and import page is defined in the last script block below.
-function dataTab(){}
-function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click()}
-document.getElementById('modal').onclick=e=>{if(e.target.id==='modal')closeM()};
-start();
-    </script>
-    <!-- YEF inside pages design -->
+<title>YEF Beneficiary Archive</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
-body{background:#f7f9f8;font-family:Inter,"Segoe UI",Arial,sans-serif;color:#111c2d}
-#side{width:250px;background:#08361f;padding:0 14px 14px;flex-direction:column;position:sticky;top:0;height:100vh;overflow:auto}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",Arial,sans-serif;background:#f7f9f8;color:#111c2d;display:flex;min-height:100vh}
+#side{width:250px;background:#08361f;color:#fff;padding:0 14px 14px;flex-shrink:0;flex-direction:column;position:sticky;top:0;height:100vh;overflow:auto}
 #side[style*="block"]{display:flex!important}
-#side h1{display:flex;gap:12px;align-items:center;margin:0 -14px 10px;padding:22px 20px;font-size:17px;border-bottom:1px solid #ffffff22}
+#side h1{display:flex;gap:12px;align-items:center;margin:0 -14px 10px;padding:22px 20px;font-size:17px;line-height:1.3;border-bottom:1px solid #ffffff22}
 #side h1 img{width:40px;height:40px;object-fit:contain;background:#fff;border-radius:8px;padding:3px}
 #side .cap{font-size:11px;color:#8fb3a0;margin:16px 10px 8px;letter-spacing:.04em}
-#side button{display:flex;align-items:center;gap:10px;border-radius:7px;padding:11px 12px;margin-bottom:3px}
+#side button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;color:#cfe3d7;padding:11px 12px;margin-bottom:3px;border-radius:7px;font-size:14px;cursor:pointer}
+#side button.on,#side button:hover{background:#2c5a43;color:#fff}
 #side .ico{width:20px;text-align:center}
 #side .count{margin-left:auto;background:#ffffff1f;border-radius:20px;padding:1px 9px;font-size:12px}
-#side .who{margin:auto 0 0;padding:14px 10px 6px;font-size:13px;color:#fff;border-top:1px solid #ffffff22}
-#main{padding:40px clamp(16px,3vw,56px)}
-.btn{background:#1b7a47;border-radius:7px}
-.btn.g{background:#6b7c73}
-.btn.r{background:#b54a3a}
-.btn:disabled{opacity:.5;cursor:default}
+#side .who{margin:auto 0 0;padding:14px 10px 6px;font-size:13px;color:#fff;border-top:1px solid #ffffff22;word-break:break-all}
+#main{flex:1;padding:40px clamp(16px,3vw,56px);overflow:auto;min-width:0}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+input,select,textarea{padding:8px;border:1px solid #b9c7bf;border-radius:5px;font-size:14px;font-family:inherit}
+.btn{background:#1b7a47;color:#fff;border:0;padding:8px 14px;border-radius:7px;cursor:pointer;font-size:14px}
+.btn.g{background:#6b7c73}.btn.r{background:#b54a3a}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:13px}
+th,td{border:1px solid #dde5e0;padding:7px 9px;text-align:left;vertical-align:top}
+th{background:#e6efe9;position:sticky;top:0}
+tr:hover td{background:#f7fbf8}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:10px;z-index:20}
+.modal.show{display:flex}
+.box{background:#fff;border-radius:8px;padding:18px;width:620px;max-width:100%;max-height:92vh;overflow:auto}
+.box label{display:block;font-size:12px;margin:10px 0 3px;color:#47574e}
+.box input,.box select,.box textarea{width:100%}
+.small{font-size:12px;color:#5c6b62}
+.err{color:#b54a3a;font-size:13px;min-height:18px}
 .ov .head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:28px}
 .ov h2{margin:0;font-size:32px}
 .ov .title{margin-right:auto}
 .ov .muted{color:#5b677a;font-size:14px}
-.ov .ghost{background:#fff;color:#111c2d;border:1px solid #d5dde5;border-radius:7px;padding:9px 14px;cursor:pointer;font-size:14px}
+.ov .ghost,.ghost{background:#fff;color:#111c2d;border:1px solid #d5dde5;border-radius:7px;padding:9px 14px;cursor:pointer;font-size:14px}
 .ov .panel{background:#fff;border:1px solid #e1e7ec;border-radius:10px;box-shadow:0 1px 3px #0000000d}
 .ov .notice{background:#eaf5ee;border:1px solid #bfdfcb;border-radius:10px;padding:18px 24px;margin-bottom:28px;font-size:14px}
 .ov .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px;margin-bottom:24px}
@@ -1017,218 +55,6 @@ body{background:#f7f9f8;font-family:Inter,"Segoe UI",Arial,sans-serif;color:#111
 .ov .item{padding:13px 28px;border-bottom:1px solid #eef1f4;font-size:14px}
 .ov .tool{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #eef1f4;padding:16px 28px;font-size:14px;cursor:pointer}
 @media(max-width:900px){.ov .cols{grid-template-columns:1fr}}
-@media(max-width:700px){#side{width:100%;height:auto;position:static;flex-direction:row;padding:6px}#side .cap{display:none}}
-
-/* filters, sorting, paging, export page */
-.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin:0 0 14px}
-.filters label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:#5b677a}
-.filters select{min-width:140px;max-width:220px}
-.tablewrap{overflow-x:auto}
-th.sortable{cursor:pointer;user-select:none;white-space:nowrap}
-th.sortable:hover{background:#d5e6dc}
-.pager{display:flex;gap:10px;align-items:center;margin:12px 0;font-size:13px}
-.xp h2{margin:0 0 20px;font-size:32px}
-.xp .panel{background:#fff;border:1px solid #e1e7ec;border-radius:10px;box-shadow:0 1px 3px #0000000d;padding:24px 28px;margin-bottom:24px;max-width:860px}
-.xp .panel h3{margin:0 0 6px;font-size:18px}
-.xp .panel .muted{color:#5b677a;font-size:13px;margin:0 0 16px}
-.xp .count{font-size:14px;margin:14px 0}
-.xp .count b{font-size:20px}
-</style>
-<script>
-(function(){
-  const side=document.getElementById('side');
-  side.querySelector('h1').innerHTML='<img src="yef.png" alt="">YEF Beneficiary<br>Archive';
-  const icons={home:'⌂',Beneficiaries:'👥',Activities:'📅',Participation:'🤝',FollowUp:'💬',data:'📄'};
-  side.querySelectorAll('button[data-t]').forEach(b=>b.insertAdjacentHTML('afterbegin','<span class="ico">'+icons[b.dataset.t]+'</span>'));
-  const cap=(t,text)=>side.querySelector('[data-t="'+t+'"]').insertAdjacentHTML('beforebegin','<div class="cap">'+text+'</div>');
-  cap('home','ARCHIVE MANAGEMENT'); cap('data','TOOLS');
-  side.querySelector('[data-t="Beneficiaries"]').insertAdjacentHTML('beforeend','<span class="count" id="bcount">0</span>');
-
-  let since='';
-  function recent(){
-    const list=[];
-    db.Activities.forEach(a=>list.push({date:a.date,text:'Activity: '+a.title}));
-    db.FollowUp.forEach(f=>list.push({date:f.date,text:'Follow-up: '+label('Beneficiaries',f.ben)}));
-    if(!since) db.Beneficiaries.slice(-5).forEach(b=>list.push({date:'',text:'Beneficiary: '+b.yefid+' '+b.name}));
-    return list.filter(x=>!since||x.date>=since).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8);
-  }
-  const card=(title,n,text,extra)=>'<div class="panel stat"><strong>'+title+'</strong><b>'+n+'</b><span class="muted">'+text+'</span>'+(extra||'')+'</div>';
-
-  window.findInArchive=function(text){ nav('Beneficiaries'); q=text; render(); };
-  window.filterSince=function(d){ since=d; render(); };
-  window.csvTemplate=function(){ dl('yef-import-template.csv','name,sex,dob,type,refid,phone,village,notes\n','text/csv'); };
-
-  home=function(){
-    const b=db.Beneficiaries, rows=recent();
-    const ref=b.filter(x=>x.type==='South Sudanese refugee').length;
-    const host=b.filter(x=>x.type==='Host community member').length;
-    const fem=b.filter(x=>x.sex==='Female').length;
-    $('#main').innerHTML=`<div class="ov">
-    <div class="head">
-      <div class="title"><h2>Overview</h2><div class="muted">YEF Beneficiary Archive • 2017–2026 data repository</div></div>
-      <input id="ovq" placeholder="Search archive..." onkeydown="if(event.key==='Enter')findInArchive(this.value)">
-      <label class="ghost">Since <input type="date" value="${since}" onchange="filterSince(this.value)"></label>
-      <button class="ghost" onclick="nav('data')">⤓ Import / Export</button>
-      <button class="btn" onclick="openForm('Beneficiaries')">+ Add Beneficiary</button>
-    </div>
-    <div class="notice"><strong>ⓘ Data notice:</strong><br>Data is stored in the shared YEF database. Keep money records outside this archive.</div>
-    <div class="stats">
-      ${card('Beneficiaries',b.length,'Total registered beneficiaries','<br><span class="pill">'+ref+' Refugees · '+host+' Host community</span>')}
-      ${card('Activities',db.Activities.length,'Logged community activities')}
-      ${card('Participation Records',db.Participation.length,'Individual session records')}
-      ${card('Follow-ups',db.FollowUp.length,'Follow-ups recorded')}
-    </div>
-    <div class="panel split"><span>Refugees: <strong>${ref}</strong></span><span>Host community: <strong>${host}</strong></span><span>Female: <strong>${fem}</strong></span></div>
-    <div class="cols">
-      <div class="panel"><h3>Recent Archive Activity &amp; Records</h3>
-      ${rows.length?rows.map(x=>'<div class="item">'+esc(x.text)+' <span class="muted">'+esc(x.date)+'</span></div>').join(''):
-        `<div class="empty"><h4>No records found</h4><p class="muted">Start building the archive by importing data or registering your first beneficiary.</p>
-        <button class="btn" onclick="openForm('Beneficiaries')">+ Add Beneficiary</button> <button class="ghost" onclick="nav('data')">⤓ Import from CSV</button></div>`}
-      </div>
-      <div class="panel"><h3>Quick Tools</h3>
-        <button class="tool" onclick="csvTemplate()">📄 Download import template</button>
-        <button class="tool" onclick="nav('data')">⤓ Import and export</button>
-        <button class="tool" onclick="document.getElementById('ovq').focus()">🔍 Search by name or YEF ID</button>
-        <div class="item">🗄 YEF database<br><span style="color:#1b7a47">Signed in</span></div>
-      </div>
-    </div></div>`;
-  };
-
-  const oldRender=render;
-  render=function(){ document.getElementById('bcount').textContent=db.Beneficiaries.length; oldRender(); };
-})();
-</script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<script>
-(function(){
-  const norm=s=>String(s??'').toLowerCase().replace(/[^a-z0-9]/g,'');
-  const MAP={yefid:'yefid',yefidnumber:'yefid',id:'yefid',name:'name',fullname:'name',sex:'sex',gender:'sex',
-    dob:'dob',dateofbirth:'dob',birthdate:'dob',type:'type',category:'type',beneficiarytype:'type',
-    refid:'refid',idnumber:'refid',refugeeid:'refid',refugeeidnumber:'refid',phone:'phone',phonenumber:'phone',
-    village:'village',location:'village',zone:'village',villagezone:'village',notes:'notes',note:'notes',
-    nationality:'nat',consent:'consent',participation:'part',followup:'follow',dateregistered:'reg'};
-  function isoDate(v){
-    if(v===null||v===undefined||v==='')return null;
-    if(v instanceof Date&&!isNaN(v))return v.toISOString().slice(0,10);
-    const s=String(v).trim(); let m;
-    if(m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))return m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');
-    if(m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/))return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');
-    return null;
-  }
-  function beneType(v,nat){
-    const s=norm(v);
-    if(s.includes('host'))return 'Host community member';
-    if(s.includes('refugee')||s.includes('southsudan'))return 'South Sudanese refugee';
-    if(!s&&norm(nat).includes('southsudan'))return 'South Sudanese refugee';
-    return null;
-  }
-  function sexOf(v){const s=norm(v);return s.startsWith('f')?'Female':s.startsWith('m')?'Male':null}
-  async function readRows(file){
-    const buf=await file.arrayBuffer();
-    const wb=XLSX.read(buf,{type:'array',cellDates:true});
-    const ws=wb.Sheets[wb.SheetNames[0]];
-    return XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:'',blankrows:false});
-  }
-  async function doImport(file){
-    const grid=await readRows(file);
-    if(grid.length<2)return alert('The file has no rows.');
-    const cols=grid[0].map(h=>MAP[norm(h)]||null);
-    if(!cols.includes('name'))return alert('No name column found. The first row needs a heading such as Full name.');
-    let m=0;db.Beneficiaries.forEach(b=>{const n=parseInt((b.yefid||'').split('/')[1]);if(n>m)m=n});
-    const used=new Set(db.Beneficiaries.map(b=>b.yefid));
-    const rows=[],skipped=[];
-    grid.slice(1).forEach(c=>{
-      const o={};cols.forEach((k,j)=>{if(k)o[k]=(c[j] instanceof Date)?c[j]:String(c[j]??'').trim()});
-      if(!o.name)return;
-      let id=(o.yefid||'').toUpperCase().replace(/\s/g,'');
-      if(id&&used.has(id)){skipped.push(o.name);return}
-      if(!/^YEF\/\d+$/.test(id)){do{m++;id='YEF/'+String(m).padStart(4,'0')}while(used.has(id))}
-      used.add(id);
-      const extra=[o.nat&&'Nationality: '+o.nat,o.reg&&'Registered: '+(o.reg instanceof Date?isoDate(o.reg):o.reg),o.consent&&'Consent: '+o.consent,o.part&&'Participation: '+o.part,o.follow&&'Follow up: '+o.follow,o.notes].filter(Boolean).join('; ');
-      rows.push({yef_id:id,name:o.name,sex:sexOf(o.sex),dob:isoDate(o.dob),type:beneType(o.type,o.nat),
-        refugee_id:o.refid||null,phone:o.phone||null,village:o.village||null,notes:extra||null});
-    });
-    if(!rows.length)return alert('0 beneficiaries imported.'+(skipped.length?' Already in the archive: '+skipped.length:''));
-    const actName=(prompt('Which activity do these people belong to? Leave empty to skip linking.','Mentor Her Project')||'').trim();
-    let actDate=null;
-    if(actName){const first=grid.slice(1).find(r=>r[cols.indexOf('reg')]);actDate=first?isoDate(first[cols.indexOf('reg')]):null;
-      const d=prompt('Activity date (year-month-day):',actDate||'');if(d===null)return;actDate=isoDate(d)||null}
-    if(!confirm('Import '+rows.length+' beneficiaries'+(actName?' and link them to '+actName:'')+'?'+(skipped.length?' '+skipped.length+' will be skipped because their YEF ID is already in the archive.':'')))return;
-    for(let i=0;i<rows.length;i+=200){
-      const {error}=await sb.from('beneficiaries').insert(rows.slice(i,i+200));
-      if(error)return alert('Import stopped: '+error.message);
-    }
-    let linked=0;
-    if(actName){
-      await loadTable('Beneficiaries');
-      let act=db.Activities.find(a=>a.title===actName&&(a.date||'')===(actDate||''));
-      if(!act){
-        const r=await sb.from('activities').insert({title:actName,kind:'Training',date:actDate}).select().single();
-        if(r.error)return alert('People imported, but the activity was not created: '+r.error.message);
-        act={id:r.data.id};
-      }
-      const ids=new Set(rows.map(r=>r.yef_id));
-      const links=db.Beneficiaries.filter(b=>ids.has(b.yefid)).map(b=>({beneficiary_id:b.id,activity_id:act.id,status:'Attended'}));
-      for(let i=0;i<links.length;i+=200){
-        const r=await sb.from('participation').insert(links.slice(i,i+200));
-        if(r.error)return alert('People imported, but linking stopped: '+r.error.message);
-      }
-      linked=links.length;
-      await loadTable('Activities');await loadTable('Participation');
-    }
-    alert(rows.length+' beneficiaries imported'+(linked?' and '+linked+' linked to '+actName:'')+(skipped.length?'. Skipped: '+skipped.length:''));
-    await loadTable('Beneficiaries');nav('Beneficiaries');
-  }
-
-  // ===== EXPORT AND IMPORT PAGE =====
-  const expF={};
-  function expRows(){
-    buildIx();
-    return db.Beneficiaries.filter(r=>matchRow('Beneficiaries',r,expF));
-  }
-  window.setExpFilter=function(id,v){
-    expF[id]=v;
-    document.getElementById('expcount').textContent=expRows().length;
-  };
-  window.clearExpFilters=function(){
-    Object.keys(expF).forEach(k=>delete expF[k]);
-    dataTab();
-  };
-  window.downloadExport=function(){
-    const rows=expRows();
-    if(!rows.length)return alert('No beneficiaries match these filters.');
-    const cols=['yefid','name','sex','dob','type','refid','phone','village','notes'];
-    const head=['YEF ID','Full name','Sex','Date of birth','Category','Refugee ID number','Phone','Village / zone','Notes'];
-    const qt=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-    const csv='\ufeff'+head.join(',')+'\n'+rows.map(r=>cols.map(c=>qt(r[c])).join(',')).join('\n');
-    const any=Object.values(expF).some(Boolean);
-    dl('yef-beneficiaries'+(any?'-filtered':'')+'-'+new Date().toISOString().slice(0,10)+'.csv',csv,'text/csv');
-  };
-
-  dataTab=function(){
-    buildIx();
-    const fl=FILTERS.Beneficiaries;
-    $('#main').innerHTML=`<div class="xp"><h2>Export and import</h2>
-      <div class="panel"><h3>Export beneficiaries</h3>
-        <p class="muted">Choose who to include, or leave everything on All to export the full list. The file opens in Excel.</p>
-        <div class="filters">${fl.map(f=>filterSelect('Beneficiaries',f,expF,'setExpFilter')).join('')}
-          <button class="btn g" onclick="clearExpFilters()">Clear filters</button></div>
-        <div class="count"><b id="expcount">${expRows().length}</b> beneficiaries will be exported</div>
-        <button class="btn" onclick="downloadExport()">⤓ Download CSV</button>
-      </div>
-      <div class="panel"><h3>Import beneficiaries</h3>
-        <p class="muted">Upload an Excel or CSV file. Accepted headings include YEF ID number, Full name, Gender, Date of birth, Category, ID number, Phone number and Location. Imported people get the next free YEF ID, and people whose YEF ID already exists are skipped.</p>
-        <input type="file" id="impc" accept=".csv,.xlsx,.xls">
-        <p><button class="btn g" onclick="csvTemplate()">📄 Download import template</button></p>
-      </div></div>`;
-    document.getElementById('impc').onchange=e=>{const f=e.target.files[0];if(f)doImport(f).catch(err=>alert('Could not read the file: '+err.message))};
-  };
-})();
-</script>
-<script>
-if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js')}
-</script>
-<style>
 .pj{margin:0 0 28px}
 .pj h2{margin:0 0 4px}
 .pjrow{display:flex;gap:26px;overflow-x:auto;padding:36px 28px 44px;scroll-snap-type:x mandatory;background:linear-gradient(#17d94f,#8af0a8 62%,#f7f9f8);border-radius:14px}
@@ -1248,142 +74,590 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js')}
 .pf dt{color:#5c6b62}.pf dd{margin:0}
 .fup{background:#fff;border:1px solid #e1e7ec;border-radius:10px;padding:18px;margin-bottom:14px}
 .hit{padding:10px 12px;border-bottom:1px solid #eef1f4;cursor:pointer}.hit:hover{background:#f1f7f3}
+.fx{background:#fff;border:1px solid #e1e7ec;border-radius:10px;padding:22px 26px;margin:18px 0;max-width:980px}
+.fx h3{margin:0 0 4px}
+.fx .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:16px 0}
+.fx label{display:block;font-size:12px;color:#47574e;margin-bottom:4px}
+.fx select{width:100%}
+.fx .count{font-size:30px;font-weight:700;margin:6px 0 2px}
+.fx .break{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.fx .break span{background:#f1f4f7;border-radius:20px;padding:4px 12px;font-size:13px}
+.fx .acts{display:flex;gap:8px;flex-wrap:wrap}
+.tscroll{overflow-x:auto}
+@media(max-width:700px){body{flex-direction:column}#side{width:100%;height:auto;position:static;flex-direction:row;flex-wrap:wrap;padding:6px}#side h1,#side .who,#side .cap{display:none}#side button{width:auto}#main{padding:20px 14px}.pf{grid-template-columns:1fr}.pf dl{grid-template-columns:110px 1fr}}
+
+/* ===== LOGIN PAGE ===== */
+#login{position:fixed;inset:0;z-index:30;background:#F5EBDD;color:#2b1650;display:none;grid-template-columns:1fr 1.15fr;overflow:hidden}
+#login .left{display:flex;flex-direction:column;justify-content:space-between;padding:28px clamp(24px,6vw,84px);overflow:auto}
+#login .logo{height:80px;width:auto;align-self:flex-start;object-fit:contain}
+#login .form{width:100%;max-width:380px;margin:auto 0}
+#login h2{font-size:32px;line-height:1.15;margin:0 0 10px;color:#2b1650;font-weight:700}
+#login .sub{font-size:14px;color:#3b2a66;margin:0 0 34px;font-weight:600}
+#login .field{display:block;border:1px solid #cdd9d5;border-radius:8px;padding:9px 14px 7px;margin-bottom:16px;background:#fff}
+#login .field:focus-within{border:2px solid #0b7d6e;padding:8px 13px 6px}
+#login .field span{display:block;font-size:11px;color:#7d8a85}
+#login .field input{width:100%;border:0;outline:0;padding:3px 0;margin:0;background:none;font-size:14px;color:#1f2a24;border-radius:0}
+#login .row{display:flex;justify-content:space-between;align-items:center;margin:2px 0 26px;font-size:12px}
+#login .remember{display:flex;align-items:center;gap:7px;color:#2b1650;font-weight:600}
+#login .remember input{margin:0;width:13px;height:13px;padding:0}
+#login .link{background:none;border:0;padding:0;color:#e0393f;cursor:pointer;font-size:12px;font-weight:600}
+#login .actions{display:flex;gap:16px}
+#login .actions button{flex:1;padding:13px 10px;border-radius:7px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}
+#login .go{background:#0b6b63;color:#fff;border:2px solid #0b6b63;box-shadow:0 10px 22px rgba(11,107,99,.3)}
+#login .alt{background:#fff;color:#0b6b63;border:2px solid #0b6b63}
+#login .err{margin:0 0 10px}
+#login .foot{font-size:11px;color:#6f7b76;margin:24px 0 0;max-width:300px;line-height:1.5}
+#login .partners{margin-top:20px}
+#login .partners p{font-size:11px;color:#6f7b76;margin:0 0 8px}
+#login .plogos{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+#login .plogos img{height:30px;width:auto;max-width:90px;object-fit:contain;filter:grayscale(1);opacity:.8}
+#login .photo{position:relative;background:url('students.png') center bottom/cover no-repeat}
+#login button:focus-visible,#login input:focus-visible{outline:2px solid #ffc61a;outline-offset:2px}
+@media(max-width:760px){#login{grid-template-columns:1fr}#login .photo{display:none}}
 </style>
+</head>
+<body>
+
+<div id="login">
+ <div class="left">
+  <img class="logo" src="YEF.png" alt="YEF">
+  <div class="form">
+   <h2>Welcome Back!</h2>
+   <p class="sub">Please log in to your account.</p>
+   <label class="field"><span>Email address</span><input id="em" type="email" autocomplete="username"></label>
+   <label class="field"><span>Password</span><input id="pw" type="password" autocomplete="current-password" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;"></label>
+   <div class="row">
+    <label class="remember"><input type="checkbox" checked disabled> Remember me</label>
+    <button class="link" type="button" id="forgot">Forgot password?</button>
+   </div>
+   <div class="err" id="lerr" aria-live="polite"></div>
+   <div class="actions">
+    <button class="go" type="button" onclick="signIn()">Log in</button>
+    <button class="alt" type="button" id="create">Create account</button>
+   </div>
+  </div>
+  <p class="foot">For authorised YEF staff only. Accounts are created by the administrator in Supabase.</p>
+  <div class="partners"><p>Our partners</p><div class="plogos" id="plogos"></div></div>
+ </div>
+ <div class="photo"></div>
+</div>
+
+<div id="side" style="display:none">
+ <h1><img src="YEF.png" alt="">YEF Beneficiary<br>Archive</h1>
+ <div class="cap">ARCHIVE MANAGEMENT</div>
+ <button data-t="home" class="on"><span class="ico">&#8962;</span>Overview</button>
+ <button data-t="Beneficiaries"><span class="ico">&#128101;</span>Beneficiaries<span class="count" id="bcount">0</span></button>
+ <button data-t="Activities"><span class="ico">&#128197;</span>Activities</button>
+ <button data-t="Participation"><span class="ico">&#129309;</span>Participation</button>
+ <button data-t="FollowUp"><span class="ico">&#128172;</span>Follow-up</button>
+ <div class="cap">TOOLS</div>
+ <button data-t="data"><span class="ico">&#128196;</span>Export and import</button>
+ <div class="who" id="who"></div>
+ <button onclick="signOut()">Sign out</button>
+</div>
+<div id="main" style="display:none"></div>
+<div class="modal" id="modal"><div class="box" id="box"></div></div>
+
 <script>
-(function(){
-  const BUCKET='yef-photos';
-  const urlCache={};
-  async function signed(path){
-    if(!path)return '';
-    if(urlCache[path])return urlCache[path];
-    const {data}=await sb.storage.from(BUCKET).createSignedUrl(path,3600);
-    return urlCache[path]=(data&&data.signedUrl)||'';
-  }
-  async function upload(folder,file){
-    const ext=(file.name.split('.').pop()||'jpg').toLowerCase();
-    const path=folder+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,7)+'.'+ext;
-    const {error}=await sb.storage.from(BUCKET).upload(path,file,{contentType:file.type});
-    if(error){alert('Photo not saved: '+error.message);return null}
-    return path;
-  }
-  const initials=n=>(n||'?').split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
+// ====== YOUR TWO VALUES ======
+const SUPABASE_URL = 'https://dilllpbtsudboxzdejik.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_yuVvM7QbB5dWZtTiylzw2w_yF5qSTLW';
+// =============================
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const BUCKET='yef-photos';
+const PARTNERS=['partner1.png','partner2.png','partner3.png'];
 
-  /* ---------- Projects as folders ---------- */
-  async function loadExtra(){
-    const a=await sb.from('activities').select('id,cover_path,project');
-    if(!a.error)a.data.forEach(r=>{const x=db.Activities.find(y=>y.id===r.id);if(x){x.cover=r.cover_path;x.project=r.project}});
-    const b=await sb.from('beneficiaries').select('id,photo_path');
-    if(!b.error)b.data.forEach(r=>{const x=db.Beneficiaries.find(y=>y.id===r.id);if(x)x.photo=r.photo_path});
+const S={
+ Beneficiaries:{title:'Beneficiaries',tbl:'beneficiaries',fields:[
+  {k:'name',col:'name',l:'Full name',t:'text',req:1},
+  {k:'sex',col:'sex',l:'Sex',t:'select',o:['Female','Male']},
+  {k:'dob',col:'dob',l:'Date of birth',t:'date'},
+  {k:'type',col:'type',l:'Beneficiary type',t:'select',o:['South Sudanese refugee','Host community member']},
+  {k:'refid',col:'refugee_id',l:'Refugee ID number',t:'text'},
+  {k:'phone',col:'phone',l:'Phone',t:'text'},
+  {k:'village',col:'village',l:'Village / zone',t:'text'},
+  {k:'notes',col:'notes',l:'Notes',t:'area'}],
+  show:['yefid','name','sex','type','phone','village']},
+ Activities:{title:'Activities',tbl:'activities',fields:[
+  {k:'title',col:'title',l:'Activity name',t:'text',req:1},
+  {k:'kind',col:'kind',l:'Kind',t:'select',o:['Training','Workshop','Distribution','Meeting','Other']},
+  {k:'date',col:'date',l:'Date',t:'date'},
+  {k:'place',col:'place',l:'Location',t:'text'},
+  {k:'notes',col:'notes',l:'Notes',t:'area'}],
+  show:['title','kind','date','place']},
+ Participation:{title:'Participation',tbl:'participation',fields:[
+  {k:'ben',col:'beneficiary_id',l:'Beneficiary',t:'link',to:'Beneficiaries'},
+  {k:'act',col:'activity_id',l:'Activity',t:'link',to:'Activities'},
+  {k:'status',col:'status',l:'Status',t:'select',o:['Registered','Attended','Completed','Dropped out']},
+  {k:'notes',col:'notes',l:'Notes',t:'area'}],
+  show:['ben','act','status','notes']},
+ FollowUp:{title:'Follow-up',tbl:'follow_up',fields:[
+  {k:'ben',col:'beneficiary_id',l:'Beneficiary',t:'link',to:'Beneficiaries'},
+  {k:'date',col:'date',l:'Date',t:'date'},
+  {k:'by',col:'recorded_by',l:'Recorded by',t:'text'},
+  {k:'progress',col:'progress',l:'Progress seen',t:'area'},
+  {k:'next',col:'next_step',l:'Next step',t:'area'}],
+  show:['ben','date','by','progress','next']}
+};
+
+let db={Beneficiaries:[],Activities:[],Participation:[],FollowUp:[]};
+let tab='home', q='', user=null, since='', fuq='';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const initials=n=>(n||'?').split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
+const uniq=a=>[...new Set(a.filter(Boolean))].sort();
+const yearOf=d=>(d||'').slice(0,4);
+
+function fromRow(t,r){
+  const o={id:r.id};
+  if(t==='Beneficiaries'){o.yefid=r.yef_id;o.photo=r.photo_path||''}
+  if(t==='Activities'){o.cover=r.cover_path||''}
+  S[t].fields.forEach(f=>o[f.k]=r[f.col]==null?'':r[f.col]);
+  return o;
+}
+function toRow(t,o){
+  const r={};
+  S[t].fields.forEach(f=>{r[f.col]=(o[f.k]===''||o[f.k]===undefined)?null:o[f.k]});
+  if(t==='Beneficiaries')r.yef_id=o.yefid;
+  return r;
+}
+async function loadTable(t){
+  let all=[],from=0;
+  while(true){
+    const {data,error}=await sb.from(S[t].tbl).select('*').order('created_at').range(from,from+999);
+    if(error){alert('Could not load '+t+': '+error.message);break}
+    all=all.concat(data);
+    if(data.length<1000)break;
+    from+=1000;
   }
-  window.openProjects=async function(){
-    tab='Projects';document.querySelectorAll('#side button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t==='Projects'));
-    $('#main').innerHTML='<p>Loading...</p>';
-    await loadExtra();
-    const cards=await Promise.all(db.Activities.map(async a=>{
-      const n=db.Participation.filter(p=>p.act===a.id).length;
-      const u=await signed(a.cover);
-      return `<div class="pjcard" onclick="openProject('${a.id}')" style="${u?`background-image:url('${u}')`:''}"><div><b>${esc(a.title)}</b><span>${esc(a.date||'')} · ${n} people</span></div></div>`;
-    }));
-    $('#main').innerHTML=`<div class="pj"><div class="bar"><h2 style="margin-right:auto">Projects</h2><button class="btn" onclick="openForm('Activities')">+ New project</button></div>
-      <p class="small">Slide sideways. Click a card to open its attendance and photos.</p>
-      <div class="pjrow">${cards.join('')||'<p>No projects yet. Add one with the button above.</p>'}</div></div>`;
-  };
-  window.openProject=async function(id,which){
-    const a=db.Activities.find(x=>x.id===id);which=which||'att';
-    const people=db.Participation.filter(p=>p.act===id);
-    let body='';
-    if(which==='att'){
-      body=`<table><tr><th>YEF ID</th><th>Name</th><th>Sex</th><th>Status</th></tr>${people.map(p=>{const b=db.Beneficiaries.find(x=>x.id===p.ben)||{};return `<tr style="cursor:pointer" onclick="showProfile('${b.id}')"><td>${esc(b.yefid)}</td><td>${esc(b.name)}</td><td>${esc(b.sex)}</td><td>${esc(p.status)}</td></tr>`}).join('')||'<tr><td>No one yet</td></tr>'}</table>`;
-    }else{
-      const r=await sb.from('activity_photos').select('*').eq('activity_id',id).order('created_at');
-      const imgs=await Promise.all((r.data||[]).map(async p=>`<img src="${await signed(p.path)}" alt="${esc(p.caption||'')}" onclick="window.open(this.src)">`));
-      body=`<p><input type="file" id="evup" accept="image/*" multiple> <span class="small">Only upload photos people agreed to.</span></p><div class="ph">${imgs.join('')||'<p class="small">No photos yet.</p>'}</div>`;
+  db[t]=all.map(r=>fromRow(t,r));
+}
+async function loadAll(){
+  $('#main').innerHTML='<p>Loading...</p>';
+  await Promise.all(Object.keys(S).map(loadTable));
+  render();
+}
+
+/* ---------- photos (private storage) ---------- */
+const urlCache={};
+async function signed(path){
+  if(!path)return '';
+  if(urlCache[path])return urlCache[path];
+  const {data}=await sb.storage.from(BUCKET).createSignedUrl(path,3600);
+  return urlCache[path]=(data&&data.signedUrl)||'';
+}
+async function upload(folder,file){
+  const ext=(file.name.split('.').pop()||'jpg').toLowerCase();
+  const path=folder+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,7)+'.'+ext;
+  const {error}=await sb.storage.from(BUCKET).upload(path,file,{contentType:file.type});
+  if(error){alert('Photo not saved: '+error.message);return null}
+  return path;
+}
+
+/* ---------- sign in / out ---------- */
+async function signIn(){
+  $('#lerr').textContent='';
+  const {error}=await sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});
+  if(error){$('#lerr').textContent=error.message;return}
+  start();
+}
+async function signOut(){await sb.auth.signOut();location.reload()}
+async function start(){
+  const {data}=await sb.auth.getSession();
+  if(!data.session){
+    $('#login').style.display='grid';$('#side').style.display='none';$('#main').style.display='none';
+    return;
+  }
+  user=data.session.user;
+  $('#login').style.display='none';$('#side').style.display='block';$('#main').style.display='block';
+  $('#who').textContent=user.email;
+  await loadAll();
+}
+
+/* ---------- helpers ---------- */
+function nextYefId(){
+  let m=0;db.Beneficiaries.forEach(b=>{const n=parseInt((b.yefid||'').split('/')[1]);if(n>m)m=n});
+  return 'YEF/'+String(m+1).padStart(4,'0');
+}
+function label(table,id){
+  const r=db[table].find(x=>x.id===id);if(!r)return '';
+  return table==='Beneficiaries'?`${r.yefid} ${r.name}`:r.title;
+}
+function cell(table,f,r){
+  if(f==='yefid')return esc(r.yefid);
+  const d=S[table].fields.find(x=>x.k===f);
+  if(d&&d.t==='link')return esc(label(d.to,r[f]));
+  return esc(r[f]);
+}
+function colName(table,f){
+  if(f==='yefid')return 'YEF ID';
+  return S[table].fields.find(x=>x.k===f).l;
+}
+function nav(t){
+  tab=t;q='';
+  document.querySelectorAll('#side button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  render();
+}
+document.querySelectorAll('#side button[data-t]').forEach(b=>b.onclick=()=>nav(b.dataset.t));
+
+/* ---------- lists ---------- */
+function render(){
+  $('#bcount').textContent=db.Beneficiaries.length;
+  if(tab==='home')return home();
+  if(tab==='data')return dataTab();
+  if(tab==='FollowUp')return followUp();
+  const s=S[tab];
+  let rows=db[tab].filter(r=>!q||JSON.stringify(Object.values(r)).toLowerCase().includes(q.toLowerCase())||
+      s.fields.some(f=>f.t==='link'&&label(f.to,r[f.k]).toLowerCase().includes(q.toLowerCase())));
+  $('#main').innerHTML=`<div class="bar"><h2 style="margin:0 12px 0 0">${s.title}</h2>
+   <input id="q" placeholder="Search..." value="${esc(q)}" style="min-width:200px">
+   <button class="btn" onclick="openForm('${tab}')">+ Add</button>
+   <span class="small">${rows.length} of ${db[tab].length}</span></div>
+   <div class="tscroll"><table><tr>${s.show.map(f=>`<th>${colName(tab,f)}</th>`).join('')}<th></th></tr>
+   ${rows.slice(0,500).map(r=>`<tr>${s.show.map(f=>`<td>${cell(tab,f,r)}</td>`).join('')}
+   <td style="white-space:nowrap"><button class="btn g" onclick="${tab==='Beneficiaries'?`showProfile('${r.id}')`:tab==='Activities'?`openProject('${r.id}')`:`openForm('${tab}','${r.id}')`}">${tab==='Beneficiaries'||tab==='Activities'?'Open':'Edit'}</button></td></tr>`).join('')}</table></div>
+   ${rows.length>500?'<p class="small">Showing first 500. Narrow the search to see more.</p>':''}`;
+  const qi=$('#q');qi.oninput=e=>{q=e.target.value;const p=e.target.selectionStart;render();const n=$('#q');n.focus();n.setSelectionRange(p,p)};
+}
+
+/* ---------- overview: projects first ---------- */
+function recent(){
+  const list=[];
+  db.Activities.forEach(a=>list.push({date:a.date,text:'Activity: '+a.title}));
+  db.FollowUp.forEach(f=>list.push({date:f.date,text:'Follow-up: '+label('Beneficiaries',f.ben)}));
+  if(!since) db.Beneficiaries.slice(-5).forEach(b=>list.push({date:'',text:'Beneficiary: '+b.yefid+' '+b.name}));
+  return list.filter(x=>!since||(x.date||'')>=since).sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,8);
+}
+const card=(title,n,text,extra)=>'<div class="panel stat"><strong>'+title+'</strong><b>'+n+'</b><span class="muted">'+text+'</span>'+(extra||'')+'</div>';
+function findInArchive(text){nav('Beneficiaries');q=text;render()}
+function filterSince(d){since=d;render()}
+function csvTemplate(){dl('yef-import-template.csv','name,sex,dob,type,refid,phone,village,notes\n','text/csv')}
+
+async function home(){
+  const b=db.Beneficiaries, rows=recent();
+  const ref=b.filter(x=>x.type==='South Sudanese refugee').length;
+  const host=b.filter(x=>x.type==='Host community member').length;
+  const fem=b.filter(x=>x.sex==='Female').length;
+  $('#main').innerHTML=`<div class="ov"><div id="pjbox"><p class="small">Loading projects...</p></div>
+  <div class="head">
+    <div class="title"><h2>Overview</h2><div class="muted">YEF Beneficiary Archive &bull; data repository</div></div>
+    <input id="ovq" placeholder="Search archive..." onkeydown="if(event.key==='Enter')findInArchive(this.value)">
+    <label class="ghost">Since <input type="date" value="${since}" onchange="filterSince(this.value)"></label>
+    <button class="ghost" onclick="nav('data')">&#10515; Import / Export</button>
+    <button class="btn" onclick="openForm('Beneficiaries')">+ Add Beneficiary</button>
+  </div>
+  <div class="notice"><strong>&#9432; Data notice:</strong><br>Data is stored in the shared YEF database. Keep money records outside this archive.</div>
+  <div class="stats">
+    ${card('Beneficiaries',b.length,'Total registered beneficiaries','<br><span class="pill">'+ref+' Refugees &middot; '+host+' Host community</span>')}
+    ${card('Activities',db.Activities.length,'Logged community activities')}
+    ${card('Participation Records',db.Participation.length,'Individual session records')}
+    ${card('Follow-ups',db.FollowUp.length,'Follow-ups recorded')}
+  </div>
+  <div class="panel split"><span>Refugees: <strong>${ref}</strong></span><span>Host community: <strong>${host}</strong></span><span>Female: <strong>${fem}</strong></span></div>
+  <div class="cols">
+    <div class="panel"><h3>Recent Archive Activity &amp; Records</h3>
+    ${rows.length?rows.map(x=>'<div class="item">'+esc(x.text)+' <span class="muted">'+esc(x.date)+'</span></div>').join(''):
+      `<div class="empty"><h4>No records found</h4><p class="muted">Start building the archive by importing data or registering your first beneficiary.</p>
+      <button class="btn" onclick="openForm('Beneficiaries')">+ Add Beneficiary</button> <button class="ghost" onclick="nav('data')">&#10515; Import from CSV</button></div>`}
+    </div>
+    <div class="panel"><h3>Quick Tools</h3>
+      <button class="tool" onclick="csvTemplate()">&#128196; Download import template</button>
+      <button class="tool" onclick="nav('data')">&#10515; Import guide</button>
+      <button class="tool" onclick="document.getElementById('ovq').focus()">&#128269; Search by name or YEF ID</button>
+      <div class="item">&#128452; YEF database<br><span style="color:#1b7a47">Signed in</span></div>
+    </div>
+  </div></div>`;
+  // project cards
+  const sorted=db.Activities.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  const html=await Promise.all(sorted.map(async a=>{
+    const n=db.Participation.filter(p=>p.act===a.id).length;
+    const u=await signed(a.cover);
+    return `<div class="pjcard" onclick="openProject('${a.id}')" style="${u?`background-image:url('${u}')`:''}"><div><b>${esc(a.title)}</b><span>${esc(a.date||'')} &middot; ${n} people</span></div></div>`;
+  }));
+  if(tab!=='home')return;
+  const box=document.getElementById('pjbox');if(!box)return;
+  box.className='pj';
+  box.innerHTML=`<div class="bar"><h2 style="margin-right:auto">Projects</h2><button class="btn" onclick="openForm('Activities')">+ New project</button></div>
+    <p class="small">Slide sideways. Click a card to open its attendance and photos.</p>
+    <div class="pjrow">${html.join('')||'<p>No projects yet. Add one with the button above.</p>'}</div>`;
+}
+
+/* ---------- project page: attendance and photos ---------- */
+async function openProject(id,which){
+  tab='project';
+  document.querySelectorAll('#side button[data-t]').forEach(b=>b.classList.remove('on'));
+  const a=db.Activities.find(x=>x.id===id);if(!a)return;which=which||'att';
+  const people=db.Participation.filter(p=>p.act===id);
+  let body='';
+  if(which==='att'){
+    body=`<div class="tscroll"><table><tr><th>YEF ID</th><th>Name</th><th>Sex</th><th>Status</th></tr>${people.map(p=>{const b=db.Beneficiaries.find(x=>x.id===p.ben)||{};return `<tr style="cursor:pointer" onclick="showProfile('${b.id}')"><td>${esc(b.yefid)}</td><td>${esc(b.name)}</td><td>${esc(b.sex)}</td><td>${esc(p.status)}</td></tr>`}).join('')||'<tr><td colspan="4">No one yet</td></tr>'}</table></div>`;
+  }else{
+    const r=await sb.from('activity_photos').select('*').eq('activity_id',id).order('created_at');
+    const imgs=await Promise.all((r.data||[]).map(async p=>`<img src="${await signed(p.path)}" alt="${esc(p.caption||'')}" onclick="window.open(this.src)">`));
+    body=`<p><input type="file" id="evup" accept="image/*" multiple> <span class="small">Only upload photos people agreed to.</span></p><div class="ph">${imgs.join('')||'<p class="small">No photos yet.</p>'}</div>`;
+  }
+  $('#main').innerHTML=`<div class="bar"><button class="btn g" onclick="nav('home')">&larr; Overview</button><h2 style="margin:0 auto 0 10px">${esc(a.title)}</h2><button class="btn g" onclick="openForm('Activities','${id}')">Edit</button></div>
+    <div class="small">${esc(a.date||'')} ${esc(a.place||'')} &middot; ${people.length} people</div>
+    <div class="tabs"><button class="${which==='att'?'on':''}" onclick="openProject('${id}','att')">Attendance</button><button class="${which==='ph'?'on':''}" onclick="openProject('${id}','ph')">Photos</button></div>${body}`;
+  const up=document.getElementById('evup');
+  if(up)up.onchange=async e=>{
+    const firstNew=[];
+    for(const f of e.target.files){
+      const path=await upload('events/'+id,f);
+      if(path){await sb.from('activity_photos').insert({activity_id:id,path});firstNew.push(path)}
     }
-    $('#main').innerHTML=`<div class="bar"><button class="btn g" onclick="openProjects()">← All projects</button><h2 style="margin:0 auto 0 10px">${esc(a.title)}</h2><button class="btn g" onclick="openForm('Activities','${id}')">Edit</button></div>
-      <div class="small">${esc(a.date||'')} ${esc(a.place||'')} · ${people.length} people</div>
-      <div class="tabs"><button class="${which==='att'?'on':''}" onclick="openProject('${id}','att')">Attendance</button><button class="${which==='ph'?'on':''}" onclick="openProject('${id}','ph')">Photos</button></div>${body}`;
-    const up=document.getElementById('evup');
-    if(up)up.onchange=async e=>{
-      for(const f of e.target.files){const path=await upload('events/'+id,f);if(path)await sb.from('activity_photos').insert({activity_id:id,path})}
-      openProject(id,'ph');
-    };
+    // the first photo becomes the project's cover automatically
+    if(firstNew.length&&!a.cover){
+      const r=await sb.from('activities').update({cover_path:firstNew[0]}).eq('id',id);
+      if(!r.error)a.cover=firstNew[0];
+    }
+    openProject(id,'ph');
   };
+}
 
-  /* ---------- Full profile with photo ---------- */
-  window.showProfile=async function(id){
-    await loadExtra();
-    const b=db.Beneficiaries.find(x=>x.id===id);if(!b)return;
-    const parts=db.Participation.filter(x=>x.ben===id),fu=db.FollowUp.filter(x=>x.ben===id);
-    const u=await signed(b.photo);
-    const row=(l,v)=>`<dt>${l}</dt><dd>${esc(v)||'<span class="small">Not recorded</span>'}</dd>`;
-    $('#box').innerHTML=`<div class="pf"><div>${u?`<img class="avatar" src="${u}">`:`<div class="avatar">${esc(initials(b.name))}</div>`}
-      <label class="btn g" style="display:block;margin-top:8px;text-align:center;cursor:pointer">Change photo<input type="file" id="pfup" accept="image/*" style="display:none"></label></div>
-      <div><h3 style="margin:0 0 10px">${esc(b.name)}</h3><dl>${row('YEF ID',b.yefid)}${row('Sex',b.sex)}${row('Date of birth',b.dob)}${row('Category',b.type)}${row('ID number',b.refid)}${row('Phone',b.phone)}${row('Location',b.village)}${row('Notes',b.notes)}</dl></div></div>
-      <h4>Activities (${parts.length})</h4><table>${parts.map(x=>`<tr><td>${esc(label('Activities',x.act))}</td><td>${esc(x.status)}</td></tr>`).join('')||'<tr><td>None yet</td></tr>'}</table>
-      <h4>Follow-up (${fu.length})</h4><table>${fu.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.progress)}</td><td>${esc(x.next)}</td></tr>`).join('')||'<tr><td>None yet</td></tr>'}</table>
-      <div class="bar" style="margin-top:14px"><button class="btn" onclick="openForm('Beneficiaries','${id}')">Edit details</button><button class="btn g" onclick="closeM()">Close</button></div>`;
-    $('#modal').classList.add('show');
-    document.getElementById('pfup').onchange=async e=>{
-      const path=await upload('people/'+id,e.target.files[0]);if(!path)return;
-      const r=await sb.from('beneficiaries').update({photo_path:path}).eq('id',id);
-      if(r.error)return alert('Not saved: '+r.error.message);
-      b.photo=path;showProfile(id);
-    };
+/* ---------- full profile with photo ---------- */
+async function showProfile(id){
+  const b=db.Beneficiaries.find(x=>x.id===id);if(!b)return;
+  const parts=db.Participation.filter(x=>x.ben===id),fu=db.FollowUp.filter(x=>x.ben===id);
+  const u=await signed(b.photo);
+  const row=(l,v)=>`<dt>${l}</dt><dd>${esc(v)||'<span class="small">Not recorded</span>'}</dd>`;
+  $('#box').innerHTML=`<div class="pf"><div>${u?`<img class="avatar" src="${u}">`:`<div class="avatar">${esc(initials(b.name))}</div>`}
+    <label class="btn g" style="display:block;margin-top:8px;text-align:center;cursor:pointer">Change photo<input type="file" id="pfup" accept="image/*" style="display:none"></label></div>
+    <div><h3 style="margin:0 0 10px">${esc(b.name)}</h3><dl>${row('YEF ID',b.yefid)}${row('Sex',b.sex)}${row('Date of birth',b.dob)}${row('Category',b.type)}${row('ID number',b.refid)}${row('Phone',b.phone)}${row('Location',b.village)}${row('Notes',b.notes)}</dl></div></div>
+    <h4>Activities (${parts.length})</h4><table>${parts.map(x=>`<tr><td>${esc(label('Activities',x.act))}</td><td>${esc(x.status)}</td></tr>`).join('')||'<tr><td>None yet</td></tr>'}</table>
+    <h4>Follow-up (${fu.length})</h4><table>${fu.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.progress)}</td><td>${esc(x.next)}</td></tr>`).join('')||'<tr><td>None yet</td></tr>'}</table>
+    <div class="bar" style="margin-top:14px"><button class="btn" onclick="openForm('Beneficiaries','${id}')">Edit details</button><button class="btn g" onclick="closeM()">Close</button></div>`;
+  $('#modal').classList.add('show');
+  document.getElementById('pfup').onchange=async e=>{
+    const path=await upload('people/'+id,e.target.files[0]);if(!path)return;
+    const r=await sb.from('beneficiaries').update({photo_path:path}).eq('id',id);
+    if(r.error)return alert('Not saved: '+r.error.message);
+    b.photo=path;showProfile(id);
   };
-  window.profile=window.showProfile;
+}
+const profile=showProfile;
 
-  /* ---------- Follow-up that finds people ---------- */
-  const oldRender=render;
-  render=function(){
-    if(tab==='FollowUp')return followUp();
-    if(tab==='Projects')return;
-    oldRender();
-  };
-  window.fuq='';
-  function followUp(){
-    const hits=window.fuq?db.Beneficiaries.filter(b=>(b.name+' '+b.yefid+' '+b.phone).toLowerCase().includes(window.fuq.toLowerCase())).slice(0,8):[];
-    const list=db.FollowUp.filter(f=>!window.fuq||label('Beneficiaries',f.ben).toLowerCase().includes(window.fuq.toLowerCase()))
-      .sort((a,b)=>(b.date||'').localeCompare(a.date||''));
-    $('#main').innerHTML=`<div class="bar"><h2 style="margin-right:auto">Follow-up</h2><button class="btn" onclick="openForm('FollowUp')">+ Add follow-up</button></div>
-      <input id="fuq" placeholder="Find a person by name, YEF ID or phone..." value="${esc(window.fuq)}" style="width:100%;max-width:520px">
-      ${hits.length?`<div style="max-width:520px;background:#fff;border:1px solid #e1e7ec;border-radius:8px;margin-top:6px">${hits.map(b=>`<div class="hit" onclick="fuPick('${b.id}')"><b>${esc(b.name)}</b> <span class="small">${esc(b.yefid)} · ${db.FollowUp.filter(f=>f.ben===b.id).length} follow-ups</span></div>`).join('')}</div>`:''}
-      <div style="margin-top:16px">${list.map(f=>`<div class="fup"><b>${esc(label('Beneficiaries',f.ben))}</b> <span class="small">${esc(f.date)} · ${esc(f.by)}</span><p style="margin:8px 0 2px">${esc(f.progress)}</p><p class="small" style="margin:0">Next step: ${esc(f.next)||'none'}</p><button class="btn g" style="margin-top:8px" onclick="openForm('FollowUp','${f.id}')">Edit</button></div>`).join('')||(window.fuq&&hits.length?`<p>No follow-ups recorded yet for this search.</p><button class="btn" onclick="fuPick('${hits[0].id}')">Add the first follow-up for ${esc(hits[0].name)}</button>`:'<p>No follow-ups yet. Search for a person above, then add one.</p>')}</div>`;
-    const i=document.getElementById('fuq');
-    i.oninput=e=>{window.fuq=e.target.value;const p=e.target.selectionStart;followUp();const n=document.getElementById('fuq');n.focus();n.setSelectionRange(p,p)};
+/* ---------- follow-up that finds people ---------- */
+function followUp(){
+  const hits=fuq?db.Beneficiaries.filter(b=>(b.name+' '+b.yefid+' '+b.phone).toLowerCase().includes(fuq.toLowerCase())).slice(0,8):[];
+  const list=db.FollowUp.filter(f=>!fuq||label('Beneficiaries',f.ben).toLowerCase().includes(fuq.toLowerCase()))
+    .sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  $('#main').innerHTML=`<div class="bar"><h2 style="margin-right:auto">Follow-up</h2><button class="btn" onclick="openForm('FollowUp')">+ Add follow-up</button></div>
+    <input id="fuq" placeholder="Find a person by name, YEF ID or phone..." value="${esc(fuq)}" style="width:100%;max-width:520px">
+    ${hits.length?`<div style="max-width:520px;background:#fff;border:1px solid #e1e7ec;border-radius:8px;margin-top:6px">${hits.map(b=>`<div class="hit" onclick="fuPick('${b.id}')"><b>${esc(b.name)}</b> <span class="small">${esc(b.yefid)} &middot; ${db.FollowUp.filter(f=>f.ben===b.id).length} follow-ups</span></div>`).join('')}</div>`:''}
+    <div style="margin-top:16px">${list.map(f=>`<div class="fup"><b>${esc(label('Beneficiaries',f.ben))}</b> <span class="small">${esc(f.date)} &middot; ${esc(f.by)}</span><p style="margin:8px 0 2px">${esc(f.progress)}</p><p class="small" style="margin:0">Next step: ${esc(f.next)||'none'}</p><button class="btn g" style="margin-top:8px" onclick="openForm('FollowUp','${f.id}')">Edit</button></div>`).join('')||(fuq&&hits.length?`<p>No follow-ups recorded yet for this search.</p><button class="btn" onclick="fuPick('${hits[0].id}')">Add the first follow-up for ${esc(hits[0].name)}</button>`:'<p>No follow-ups yet. Search for a person above, then add one.</p>')}</div>`;
+  const i=document.getElementById('fuq');
+  i.oninput=e=>{fuq=e.target.value;const p=e.target.selectionStart;followUp();const n=document.getElementById('fuq');n.focus();n.setSelectionRange(p,p)};
+}
+function fuPick(id){
+  openForm('FollowUp');
+  const s=document.getElementById('f_ben');if(s)s.value=id;
+  const d=document.getElementById('f_date');if(d&&!d.value)d.value=new Date().toISOString().slice(0,10);
+}
+
+/* ---------- add / edit / delete ---------- */
+function openForm(t,id){
+  const s=S[t],r=id?db[t].find(x=>x.id===id):{};
+  $('#box').innerHTML=`<h3>${id?'Edit':'Add'} ${s.title}</h3>
+   ${t==='Beneficiaries'?`<label>YEF ID</label><input id="f_yefid" value="${esc(r.yefid||nextYefId())}">`:''}
+   ${s.fields.map(f=>{
+     const v=r[f.k]||'';
+     let inp;
+     if(f.t==='select')inp=`<select id="f_${f.k}"><option value=""></option>${f.o.map(o=>`<option ${o===v?'selected':''}>${o}</option>`).join('')}</select>`;
+     else if(f.t==='area')inp=`<textarea id="f_${f.k}" rows="3">${esc(v)}</textarea>`;
+     else if(f.t==='link')inp=`<select id="f_${f.k}"><option value=""></option>${db[f.to].map(x=>`<option value="${x.id}" ${x.id===v?'selected':''}>${esc(label(f.to,x.id))}</option>`).join('')}</select>`;
+     else inp=`<input id="f_${f.k}" type="${f.t==='date'?'date':'text'}" value="${esc(v)}">`;
+     return `<label>${f.l}${f.req?' *':''}</label>${inp}`}).join('')}
+   <div class="bar" style="margin-top:16px"><button class="btn" id="savebtn" onclick="saveForm('${t}','${id||''}')">Save</button>
+   <button class="btn g" onclick="closeM()">Cancel</button>
+   ${id?`<button class="btn r" onclick="del('${t}','${id}')">Delete</button>`:''}</div>`;
+  $('#modal').classList.add('show');
+}
+function closeM(){$('#modal').classList.remove('show')}
+async function saveForm(t,id){
+  const s=S[t],o={};
+  for(const f of s.fields){o[f.k]=$('#f_'+f.k).value.trim();if(f.req&&!o[f.k])return alert(f.l+' is required')}
+  if(t==='Beneficiaries'){
+    o.yefid=$('#f_yefid').value.trim();
+    if(db.Beneficiaries.some(b=>b.yefid===o.yefid&&b.id!==id))return alert('That YEF ID is already used');
   }
-  window.fuPick=function(id){
-    openForm('FollowUp');
-    const s=document.getElementById('f_ben');if(s)s.value=id;
-    const d=document.getElementById('f_date');if(d&&!d.value)d.value=new Date().toISOString().slice(0,10);
-  };
+  $('#savebtn').disabled=true;
+  const row=toRow(t,o);
+  const res=id?await sb.from(s.tbl).update(row).eq('id',id):await sb.from(s.tbl).insert(row);
+  if(res.error){alert('Not saved: '+res.error.message);$('#savebtn').disabled=false;return}
+  await loadTable(t);closeM();render();
+}
+async function del(t,id){
+  if(!confirm('Delete this record?'))return;
+  const {error}=await sb.from(S[t].tbl).delete().eq('id',id);
+  if(error)return alert('Not deleted: '+error.message);
+  await Promise.all(Object.keys(S).map(loadTable));
+  closeM();nav(t==='Activities'?'home':tab==='project'?'home':tab);
+}
 
-  /* ---------- Beneficiaries list opens the full profile, with a photo search ---------- */
-  const side=document.getElementById('side');
-  if(!side.querySelector('[data-t="Projects"]')){
-    const b=document.createElement('button');b.dataset.t='Projects';b.innerHTML='<span class="ico">&#128193;</span>Projects';
-    side.querySelector('[data-t="Activities"]').insertAdjacentElement('beforebegin',b);
-    b.onclick=openProjects;
-  }
-  const oldNav=nav;
-  nav=function(t){if(t==='Projects')return openProjects();oldNav(t)};
-
-  /* ---------- Sign out when the person leaves ---------- */
-  const IDLE_MINUTES=20;
-  let idle;
-  function out(){sb.auth.signOut().then(()=>location.reload())}
-  function bump(){clearTimeout(idle);idle=setTimeout(out,IDLE_MINUTES*60000)}
-  ['click','keydown','mousemove','touchstart','scroll'].forEach(e=>addEventListener(e,bump,{passive:true}));
-  bump();
-  // closing the tab or the installed app ends the session
-  addEventListener('pagehide',()=>{try{sessionStorage.setItem('yef-left',Date.now())}catch(e){}});
-  // leaving it hidden for 10 minutes signs out
-  let hiddenAt=0;
-  document.addEventListener('visibilitychange',()=>{
-    if(document.hidden)hiddenAt=Date.now();
-    else if(hiddenAt&&Date.now()-hiddenAt>10*60000)out();
+/* ---------- export and import ---------- */
+function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click()}
+function expCSV(){
+  const cols=['yefid','name','sex','dob','type','refid','phone','village','notes'];
+  const qq=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  dl('yef-beneficiaries.csv','\ufeff'+cols.join(',')+'\n'+db.Beneficiaries.map(r=>cols.map(c=>qq(r[c])).join(',')).join('\n'),'text/csv');
+}
+const norm=s=>String(s==null?'':s).toLowerCase().replace(/[^a-z0-9]/g,'');
+const MAP={yefid:'yefid',yefidnumber:'yefid',id:'yefid',name:'name',fullname:'name',sex:'sex',gender:'sex',
+  dob:'dob',dateofbirth:'dob',birthdate:'dob',type:'type',category:'type',beneficiarytype:'type',
+  refid:'refid',idnumber:'refid',refugeeid:'refid',refugeeidnumber:'refid',phone:'phone',phonenumber:'phone',
+  village:'village',location:'village',zone:'village',villagezone:'village',notes:'notes',note:'notes',
+  nationality:'nat',consent:'consent',participation:'part',followup:'follow',dateregistered:'reg'};
+function isoDate(v){
+  if(v===null||v===undefined||v==='')return null;
+  if(v instanceof Date&&!isNaN(v))return v.toISOString().slice(0,10);
+  const s=String(v).trim(); let m;
+  if(m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))return m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');
+  if(m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/))return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');
+  return null;
+}
+function beneType(v,nat){
+  const s=norm(v);
+  if(s.includes('host'))return 'Host community member';
+  if(s.includes('refugee')||s.includes('southsudan'))return 'South Sudanese refugee';
+  if(!s&&norm(nat).includes('southsudan'))return 'South Sudanese refugee';
+  return null;
+}
+function sexOf(v){const s=norm(v);return s.startsWith('f')?'Female':s.startsWith('m')?'Male':null}
+async function readRows(file){
+  const buf=await file.arrayBuffer();
+  const wb=XLSX.read(buf,{type:'array',cellDates:true});
+  const ws=wb.Sheets[wb.SheetNames[0]];
+  return XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:'',blankrows:false});
+}
+async function doImport(file){
+  const grid=await readRows(file);
+  if(grid.length<2)return alert('The file has no rows.');
+  const cols=grid[0].map(h=>MAP[norm(h)]||null);
+  if(!cols.includes('name'))return alert('No name column found. The first row needs a heading such as Full name.');
+  let m=0;db.Beneficiaries.forEach(b=>{const n=parseInt((b.yefid||'').split('/')[1]);if(n>m)m=n});
+  const used=new Set(db.Beneficiaries.map(b=>b.yefid));
+  const rows=[],skipped=[];
+  grid.slice(1).forEach(c=>{
+    const o={};cols.forEach((k,j)=>{if(k)o[k]=(c[j] instanceof Date)?c[j]:String(c[j]==null?'':c[j]).trim()});
+    if(!o.name)return;
+    let id=(o.yefid||'').toUpperCase().replace(/\s/g,'');
+    if(id&&used.has(id)){skipped.push(o.name);return}
+    if(!/^YEF\/\d+$/.test(id)){do{m++;id='YEF/'+String(m).padStart(4,'0')}while(used.has(id))}
+    used.add(id);
+    const extra=[o.nat&&'Nationality: '+o.nat,o.reg&&'Registered: '+(o.reg instanceof Date?isoDate(o.reg):o.reg),o.consent&&'Consent: '+o.consent,o.part&&'Participation: '+o.part,o.follow&&'Follow up: '+o.follow,o.notes].filter(Boolean).join('; ');
+    rows.push({yef_id:id,name:o.name,sex:sexOf(o.sex),dob:isoDate(o.dob),type:beneType(o.type,o.nat),
+      refugee_id:o.refid||null,phone:o.phone||null,village:o.village||null,notes:extra||null});
   });
-})();
+  if(!rows.length)return alert('0 beneficiaries imported.'+(skipped.length?' Already in the archive: '+skipped.length:''));
+  const actName=(prompt('Which activity do these people belong to? Leave empty to skip linking.','')||'').trim();
+  let actDate=null;
+  if(actName){const first=grid.slice(1).find(r=>r[cols.indexOf('reg')]);actDate=first?isoDate(first[cols.indexOf('reg')]):null;
+    const d=prompt('Activity date (year-month-day):',actDate||'');if(d===null)return;actDate=isoDate(d)||null}
+  if(!confirm('Import '+rows.length+' beneficiaries'+(actName?' and link them to '+actName:'')+'?'+(skipped.length?' '+skipped.length+' will be skipped because their YEF ID is already in the archive.':'')))return;
+  for(let i=0;i<rows.length;i+=200){
+    const {error}=await sb.from('beneficiaries').insert(rows.slice(i,i+200));
+    if(error)return alert('Import stopped: '+error.message);
+  }
+  let linked=0;
+  if(actName){
+    await loadTable('Beneficiaries');
+    let act=db.Activities.find(a=>a.title===actName&&(a.date||'')===(actDate||''));
+    if(!act){
+      const r=await sb.from('activities').insert({title:actName,kind:'Training',date:actDate}).select().single();
+      if(r.error)return alert('People imported, but the activity was not created: '+r.error.message);
+      act={id:r.data.id};
+    }
+    const ids=new Set(rows.map(r=>r.yef_id));
+    const links=db.Beneficiaries.filter(b=>ids.has(b.yefid)).map(b=>({beneficiary_id:b.id,activity_id:act.id,status:'Attended'}));
+    for(let i=0;i<links.length;i+=200){
+      const r=await sb.from('participation').insert(links.slice(i,i+200));
+      if(r.error)return alert('People imported, but linking stopped: '+r.error.message);
+    }
+    linked=links.length;
+    await loadTable('Activities');await loadTable('Participation');
+  }
+  alert(rows.length+' beneficiaries imported'+(linked?' and '+linked+' linked to '+actName:'')+(skipped.length?'. Skipped: '+skipped.length:''));
+  await loadTable('Beneficiaries');nav('Beneficiaries');
+}
+
+/* filtered export */
+const fopt=(id,label,list)=>'<div><label>'+label+'</label><select id="'+id+'"><option value="">All</option>'+list.map(v=>'<option>'+esc(v)+'</option>').join('')+'</select></div>';
+function fxSelected(){
+  const v=id=>document.getElementById(id).value;
+  const actId=v('fx_act'),status=v('fx_status'),year=v('fx_year');
+  const acts=new Map(db.Activities.map(a=>[a.id,a]));
+  let ppl=db.Beneficiaries.filter(b=>(!v('fx_type')||b.type===v('fx_type'))&&(!v('fx_sex')||b.sex===v('fx_sex'))&&(!v('fx_loc')||b.village===v('fx_loc')));
+  const parts=db.Participation.filter(p=>(!actId||p.act===actId)&&(!status||p.status===status)&&(!year||yearOf((acts.get(p.act)||{}).date)===year));
+  if(actId||status||year){const ids=new Set(parts.map(p=>p.ben));ppl=ppl.filter(b=>ids.has(b.id))}
+  return {ppl,parts,acts};
+}
+function fxRows(){
+  const {ppl,parts,acts}=fxSelected();
+  const by=new Map();parts.forEach(p=>{if(!by.has(p.ben))by.set(p.ben,[]);by.get(p.ben).push(p)});
+  return ppl.map(b=>{
+    const mine=by.get(b.id)||db.Participation.filter(p=>p.ben===b.id);
+    const names=mine.map(p=>((acts.get(p.act)||{}).title||'')+(p.status?' ('+p.status+')':'')).join('; ');
+    return {'YEF ID':b.yefid,'Full name':b.name,'Sex':b.sex,'Date of birth':b.dob,'Category':b.type,'ID number':b.refid,'Phone':b.phone,'Location':b.village,'Activities':names,'Notes':b.notes};
+  });
+}
+function fxRefresh(){
+  const {ppl}=fxSelected();
+  document.getElementById('fx_n').textContent=ppl.length;
+  const c=f=>ppl.filter(f).length;
+  document.getElementById('fx_b').innerHTML='<span>Female: '+c(b=>b.sex==='Female')+'</span><span>Male: '+c(b=>b.sex==='Male')+'</span><span>Refugees: '+c(b=>b.type==='South Sudanese refugee')+'</span><span>Host community: '+c(b=>b.type==='Host community member')+'</span>';
+}
+function fxDownload(){
+  const rows=fxRows();
+  if(!rows.length)return alert('No one matches these choices.');
+  const cols=Object.keys(rows[0]);
+  const qq=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  dl('yef-export-'+new Date().toISOString().slice(0,10)+'.csv','\ufeff'+cols.map(qq).join(',')+'\n'+rows.map(r=>cols.map(c=>qq(r[c])).join(',')).join('\n'),'text/csv');
+}
+function fxReset(){document.querySelectorAll('.fx select').forEach(s=>s.value='');fxRefresh()}
+
+function dataTab(){
+  const years=uniq(db.Activities.map(a=>yearOf(a.date)));
+  const acts=db.Activities.map(a=>'<option value="'+a.id+'">'+esc(a.title)+(a.date?' ('+esc(a.date)+')':'')+'</option>').join('');
+  $('#main').innerHTML=`<h2>Export and import</h2>
+   <div class="fx"><h3>Export selected people</h3><div class="small">Choose from the lists. Leave a list on All to ignore it.</div>
+    <div class="grid"><div><label>Activity</label><select id="fx_act"><option value="">All</option>${acts}</select></div>
+    ${fopt('fx_type','Category',['South Sudanese refugee','Host community member'])}
+    ${fopt('fx_sex','Sex',['Female','Male'])}
+    ${fopt('fx_loc','Location',uniq(db.Beneficiaries.map(b=>b.village)))}
+    ${fopt('fx_status','Status',['Registered','Attended','Completed','Dropped out'])}
+    ${fopt('fx_year','Year of activity',years)}</div>
+    <div class="count" id="fx_n">0</div><div class="small">people match</div><div class="break" id="fx_b"></div>
+    <div class="acts"><button class="btn" onclick="fxDownload()">Download CSV (opens in Excel)</button><button class="btn g" onclick="fxReset()">Clear choices</button></div></div>
+   <div class="bar"><button class="btn g" onclick="expCSV()">Download all beneficiaries (CSV)</button></div>
+   <p>Import beneficiaries from Excel or CSV. Accepted headings include YEF ID number, Full name, Gender, Date of birth, Category, ID number, Phone number and Location: <input type="file" id="impc" accept=".csv,.xlsx,.xls"></p>
+   <p class="small">Dates like 19/08/2024 are changed to the right format automatically. Empty Category becomes South Sudanese refugee when nationality says South Sudanese.</p>`;
+  document.querySelectorAll('.fx select').forEach(s=>s.onchange=fxRefresh);
+  fxRefresh();
+  $('#impc').onchange=e=>{const f=e.target.files[0];if(f)doImport(f).catch(err=>alert('Could not read the file: '+err.message))};
+}
+
+/* ---------- login page helpers ---------- */
+$('#forgot').onclick=()=>{$('#lerr').textContent='Ask the YEF administrator to reset your password.'};
+$('#create').onclick=()=>{$('#lerr').textContent='Accounts are created by the YEF administrator.'};
+$('#login').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')signIn()});
+PARTNERS.forEach(n=>{const i=document.createElement('img');i.src='Partners/'+n;i.alt=n.replace(/\.\w+$/,'');document.getElementById('plogos').appendChild(i)});
+document.getElementById('modal').onclick=e=>{if(e.target.id==='modal')closeM()};
+
+/* ---------- sign out when the person leaves ---------- */
+const IDLE_MINUTES=20;
+let idleTimer,hiddenAt=0;
+function autoOut(){if(user)sb.auth.signOut().then(()=>location.reload())}
+function bump(){clearTimeout(idleTimer);idleTimer=setTimeout(autoOut,IDLE_MINUTES*60000)}
+['click','keydown','mousemove','touchstart','scroll'].forEach(e=>addEventListener(e,bump,{passive:true}));
+bump();
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)hiddenAt=Date.now();
+  else if(hiddenAt&&Date.now()-hiddenAt>10*60000)autoOut();
+});
+
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js')}
+start();
 </script>
 </body>
-
 </html>
