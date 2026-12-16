@@ -1228,6 +1228,162 @@ th.sortable:hover{background:#d5e6dc}
 <script>
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js')}
 </script>
+<style>
+.pj{margin:0 0 28px}
+.pj h2{margin:0 0 4px}
+.pjrow{display:flex;gap:26px;overflow-x:auto;padding:36px 28px 44px;scroll-snap-type:x mandatory;background:linear-gradient(#17d94f,#8af0a8 62%,#f7f9f8);border-radius:14px}
+.pjcard{flex:0 0 250px;height:290px;border-radius:18px;background:#0d4a34 center/cover;scroll-snap-align:center;position:relative;cursor:pointer;border:3px solid #b9f5c9;box-shadow:0 14px 30px #0003;transition:transform .35s;color:#fff;overflow:hidden}
+.pjcard:nth-child(odd){transform:rotate(-3deg)}.pjcard:nth-child(even){transform:rotate(3deg)}
+.pjcard:hover{transform:rotate(0) scale(1.05)}
+.pjcard div{position:absolute;inset:auto 0 0 0;padding:34px 14px 14px;background:linear-gradient(transparent,#000a)}
+.pjcard b{display:block;font-size:17px}.pjcard span{font-size:12px;opacity:.9}
+.tabs{display:flex;gap:8px;margin:14px 0}
+.tabs button{border:0;border-radius:20px;padding:8px 16px;background:#e6efe9;cursor:pointer}
+.tabs button.on{background:#1b7a47;color:#fff}
+.ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.ph img{width:100%;height:140px;object-fit:cover;border-radius:10px;cursor:pointer}
+.avatar{width:120px;height:120px;border-radius:50%;object-fit:cover;background:#dfe9e3;display:grid;place-items:center;font-size:40px;color:#1d3a2c}
+.pf{display:grid;grid-template-columns:130px 1fr;gap:18px;align-items:start}
+.pf dl{margin:0;display:grid;grid-template-columns:150px 1fr;gap:6px 12px;font-size:14px}
+.pf dt{color:#5c6b62}.pf dd{margin:0}
+.fup{background:#fff;border:1px solid #e1e7ec;border-radius:10px;padding:18px;margin-bottom:14px}
+.hit{padding:10px 12px;border-bottom:1px solid #eef1f4;cursor:pointer}.hit:hover{background:#f1f7f3}
+</style>
+<script>
+(function(){
+  const BUCKET='yef-photos';
+  const urlCache={};
+  async function signed(path){
+    if(!path)return '';
+    if(urlCache[path])return urlCache[path];
+    const {data}=await sb.storage.from(BUCKET).createSignedUrl(path,3600);
+    return urlCache[path]=(data&&data.signedUrl)||'';
+  }
+  async function upload(folder,file){
+    const ext=(file.name.split('.').pop()||'jpg').toLowerCase();
+    const path=folder+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,7)+'.'+ext;
+    const {error}=await sb.storage.from(BUCKET).upload(path,file,{contentType:file.type});
+    if(error){alert('Photo not saved: '+error.message);return null}
+    return path;
+  }
+  const initials=n=>(n||'?').split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
+
+  /* ---------- Projects as folders ---------- */
+  async function loadExtra(){
+    const a=await sb.from('activities').select('id,cover_path,project');
+    if(!a.error)a.data.forEach(r=>{const x=db.Activities.find(y=>y.id===r.id);if(x){x.cover=r.cover_path;x.project=r.project}});
+    const b=await sb.from('beneficiaries').select('id,photo_path');
+    if(!b.error)b.data.forEach(r=>{const x=db.Beneficiaries.find(y=>y.id===r.id);if(x)x.photo=r.photo_path});
+  }
+  window.openProjects=async function(){
+    tab='Projects';document.querySelectorAll('#side button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t==='Projects'));
+    $('#main').innerHTML='<p>Loading...</p>';
+    await loadExtra();
+    const cards=await Promise.all(db.Activities.map(async a=>{
+      const n=db.Participation.filter(p=>p.act===a.id).length;
+      const u=await signed(a.cover);
+      return `<div class="pjcard" onclick="openProject('${a.id}')" style="${u?`background-image:url('${u}')`:''}"><div><b>${esc(a.title)}</b><span>${esc(a.date||'')} · ${n} people</span></div></div>`;
+    }));
+    $('#main').innerHTML=`<div class="pj"><div class="bar"><h2 style="margin-right:auto">Projects</h2><button class="btn" onclick="openForm('Activities')">+ New project</button></div>
+      <p class="small">Slide sideways. Click a card to open its attendance and photos.</p>
+      <div class="pjrow">${cards.join('')||'<p>No projects yet. Add one with the button above.</p>'}</div></div>`;
+  };
+  window.openProject=async function(id,which){
+    const a=db.Activities.find(x=>x.id===id);which=which||'att';
+    const people=db.Participation.filter(p=>p.act===id);
+    let body='';
+    if(which==='att'){
+      body=`<table><tr><th>YEF ID</th><th>Name</th><th>Sex</th><th>Status</th></tr>${people.map(p=>{const b=db.Beneficiaries.find(x=>x.id===p.ben)||{};return `<tr style="cursor:pointer" onclick="showProfile('${b.id}')"><td>${esc(b.yefid)}</td><td>${esc(b.name)}</td><td>${esc(b.sex)}</td><td>${esc(p.status)}</td></tr>`}).join('')||'<tr><td>No one yet</td></tr>'}</table>`;
+    }else{
+      const r=await sb.from('activity_photos').select('*').eq('activity_id',id).order('created_at');
+      const imgs=await Promise.all((r.data||[]).map(async p=>`<img src="${await signed(p.path)}" alt="${esc(p.caption||'')}" onclick="window.open(this.src)">`));
+      body=`<p><input type="file" id="evup" accept="image/*" multiple> <span class="small">Only upload photos people agreed to.</span></p><div class="ph">${imgs.join('')||'<p class="small">No photos yet.</p>'}</div>`;
+    }
+    $('#main').innerHTML=`<div class="bar"><button class="btn g" onclick="openProjects()">← All projects</button><h2 style="margin:0 auto 0 10px">${esc(a.title)}</h2><button class="btn g" onclick="openForm('Activities','${id}')">Edit</button></div>
+      <div class="small">${esc(a.date||'')} ${esc(a.place||'')} · ${people.length} people</div>
+      <div class="tabs"><button class="${which==='att'?'on':''}" onclick="openProject('${id}','att')">Attendance</button><button class="${which==='ph'?'on':''}" onclick="openProject('${id}','ph')">Photos</button></div>${body}`;
+    const up=document.getElementById('evup');
+    if(up)up.onchange=async e=>{
+      for(const f of e.target.files){const path=await upload('events/'+id,f);if(path)await sb.from('activity_photos').insert({activity_id:id,path})}
+      openProject(id,'ph');
+    };
+  };
+
+  /* ---------- Full profile with photo ---------- */
+  window.showProfile=async function(id){
+    await loadExtra();
+    const b=db.Beneficiaries.find(x=>x.id===id);if(!b)return;
+    const parts=db.Participation.filter(x=>x.ben===id),fu=db.FollowUp.filter(x=>x.ben===id);
+    const u=await signed(b.photo);
+    const row=(l,v)=>`<dt>${l}</dt><dd>${esc(v)||'<span class="small">Not recorded</span>'}</dd>`;
+    $('#box').innerHTML=`<div class="pf"><div>${u?`<img class="avatar" src="${u}">`:`<div class="avatar">${esc(initials(b.name))}</div>`}
+      <label class="btn g" style="display:block;margin-top:8px;text-align:center;cursor:pointer">Change photo<input type="file" id="pfup" accept="image/*" style="display:none"></label></div>
+      <div><h3 style="margin:0 0 10px">${esc(b.name)}</h3><dl>${row('YEF ID',b.yefid)}${row('Sex',b.sex)}${row('Date of birth',b.dob)}${row('Category',b.type)}${row('ID number',b.refid)}${row('Phone',b.phone)}${row('Location',b.village)}${row('Notes',b.notes)}</dl></div></div>
+      <h4>Activities (${parts.length})</h4><table>${parts.map(x=>`<tr><td>${esc(label('Activities',x.act))}</td><td>${esc(x.status)}</td></tr>`).join('')||'<tr><td>None yet</td></tr>'}</table>
+      <h4>Follow-up (${fu.length})</h4><table>${fu.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.progress)}</td><td>${esc(x.next)}</td></tr>`).join('')||'<tr><td>None yet</td></tr>'}</table>
+      <div class="bar" style="margin-top:14px"><button class="btn" onclick="openForm('Beneficiaries','${id}')">Edit details</button><button class="btn g" onclick="closeM()">Close</button></div>`;
+    $('#modal').classList.add('show');
+    document.getElementById('pfup').onchange=async e=>{
+      const path=await upload('people/'+id,e.target.files[0]);if(!path)return;
+      const r=await sb.from('beneficiaries').update({photo_path:path}).eq('id',id);
+      if(r.error)return alert('Not saved: '+r.error.message);
+      b.photo=path;showProfile(id);
+    };
+  };
+  window.profile=window.showProfile;
+
+  /* ---------- Follow-up that finds people ---------- */
+  const oldRender=render;
+  render=function(){
+    if(tab==='FollowUp')return followUp();
+    if(tab==='Projects')return;
+    oldRender();
+  };
+  window.fuq='';
+  function followUp(){
+    const hits=window.fuq?db.Beneficiaries.filter(b=>(b.name+' '+b.yefid+' '+b.phone).toLowerCase().includes(window.fuq.toLowerCase())).slice(0,8):[];
+    const list=db.FollowUp.filter(f=>!window.fuq||label('Beneficiaries',f.ben).toLowerCase().includes(window.fuq.toLowerCase()))
+      .sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+    $('#main').innerHTML=`<div class="bar"><h2 style="margin-right:auto">Follow-up</h2><button class="btn" onclick="openForm('FollowUp')">+ Add follow-up</button></div>
+      <input id="fuq" placeholder="Find a person by name, YEF ID or phone..." value="${esc(window.fuq)}" style="width:100%;max-width:520px">
+      ${hits.length?`<div style="max-width:520px;background:#fff;border:1px solid #e1e7ec;border-radius:8px;margin-top:6px">${hits.map(b=>`<div class="hit" onclick="fuPick('${b.id}')"><b>${esc(b.name)}</b> <span class="small">${esc(b.yefid)} · ${db.FollowUp.filter(f=>f.ben===b.id).length} follow-ups</span></div>`).join('')}</div>`:''}
+      <div style="margin-top:16px">${list.map(f=>`<div class="fup"><b>${esc(label('Beneficiaries',f.ben))}</b> <span class="small">${esc(f.date)} · ${esc(f.by)}</span><p style="margin:8px 0 2px">${esc(f.progress)}</p><p class="small" style="margin:0">Next step: ${esc(f.next)||'none'}</p><button class="btn g" style="margin-top:8px" onclick="openForm('FollowUp','${f.id}')">Edit</button></div>`).join('')||(window.fuq&&hits.length?`<p>No follow-ups recorded yet for this search.</p><button class="btn" onclick="fuPick('${hits[0].id}')">Add the first follow-up for ${esc(hits[0].name)}</button>`:'<p>No follow-ups yet. Search for a person above, then add one.</p>')}</div>`;
+    const i=document.getElementById('fuq');
+    i.oninput=e=>{window.fuq=e.target.value;const p=e.target.selectionStart;followUp();const n=document.getElementById('fuq');n.focus();n.setSelectionRange(p,p)};
+  }
+  window.fuPick=function(id){
+    openForm('FollowUp');
+    const s=document.getElementById('f_ben');if(s)s.value=id;
+    const d=document.getElementById('f_date');if(d&&!d.value)d.value=new Date().toISOString().slice(0,10);
+  };
+
+  /* ---------- Beneficiaries list opens the full profile, with a photo search ---------- */
+  const side=document.getElementById('side');
+  if(!side.querySelector('[data-t="Projects"]')){
+    const b=document.createElement('button');b.dataset.t='Projects';b.innerHTML='<span class="ico">&#128193;</span>Projects';
+    side.querySelector('[data-t="Activities"]').insertAdjacentElement('beforebegin',b);
+    b.onclick=openProjects;
+  }
+  const oldNav=nav;
+  nav=function(t){if(t==='Projects')return openProjects();oldNav(t)};
+
+  /* ---------- Sign out when the person leaves ---------- */
+  const IDLE_MINUTES=20;
+  let idle;
+  function out(){sb.auth.signOut().then(()=>location.reload())}
+  function bump(){clearTimeout(idle);idle=setTimeout(out,IDLE_MINUTES*60000)}
+  ['click','keydown','mousemove','touchstart','scroll'].forEach(e=>addEventListener(e,bump,{passive:true}));
+  bump();
+  // closing the tab or the installed app ends the session
+  addEventListener('pagehide',()=>{try{sessionStorage.setItem('yef-left',Date.now())}catch(e){}});
+  // leaving it hidden for 10 minutes signs out
+  let hiddenAt=0;
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden)hiddenAt=Date.now();
+    else if(hiddenAt&&Date.now()-hiddenAt>10*60000)out();
+  });
+})();
+</script>
 </body>
 
 </html>
